@@ -1,0 +1,245 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[turkish,shorthands=off]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{placeins}
+\usepackage{hyperref}
+\usepackage{cite}
+
+\title{Bir Göğüs İvmeölçeri ECG Olmadan Hangi Kalp Hastalıklarını Tespit Edebilir? 100 Klinik VHD Hastasında Sade, Merkez-Denetimli ve SQI Kapılı Çalışma}
+
+\author{\IEEEauthorblockN{Mustafa Yağcı}
+\IEEEauthorblockA{Elektronik Mühendisliği Bölümü, Palermo Üniversitesi (UNIPA), İtalya}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+İlk makalemizde (Makale~1), göğse takılan minik bir ivmeölçerin (SCG) ECG'ye hiç dokunmadan kalp atışlarını neredeyse ECG hassasiyetinde yakalayabildiğini gösterdik. Bu durum hemen doğal bir ikinci soru doğuruyor: \emph{göğüs titreşimlerinden her kalp atışını okuyabiliyorsak, hangi gerçek kalp hastalıklarını da ayırt edebiliriz ve sistem ne zaman kendini kandırır?} Bu çalışmada \%100 ECG'siz boru hattımızı \textbf{100 gerçek kalp kapak hastası (VHD)} üzerinde—70 Çin (\texttt{CP-01..70}, 256~Hz) ve 30 ABD (\texttt{UP-01..30}, 512~Hz)—sıfır veri sızıntılı, hasta-bazlı \textbf{Nested 5-Fold CV} ile test ediyoruz. Ayrıca giyilebilir cihaz makalelerinde sıkça gizli kalan iki büyük tuzağı açıkça sınıyoruz: \textbf{hastane/donanım karışması (confounding)} ve \textbf{yürüyüş kaynaklı yanlış teşhisler}. 100 hastayı birleştirip 45--115~Hz üfürüm bandı, 600~ms S1--S2 kapak zamanlaması (\texttt{LVET}, \texttt{LVET/RR}, \texttt{S2/S1}) ve vuruş-bazlı Morlet CWT yapay sinir ağı (MLP) eklediğimizde birleşik \textbf{Aort Darlığı (AS)} 0.660'tan \textbf{0.862}'ye ($[0.77, 0.94]$), \textbf{Koroner Öykü (CAD)} 0.608'den \textbf{0.773}'e ve \textbf{Aort Yetmezliği (AR)} 0.479'dan \textbf{0.743}'e çıktı. \emph{Ancak ardından yaptığımız mantık kontrolü hikâyeyi tamamen değiştirdi:} aynı özellikler \textbf{kaydın hangi hastaneden geldiğini (ABD vs.\ Çin)} \textbf{0.971--0.984 ROC-AUC} ile tanıyordu ve etiketler merkezler arasında aşırı çarpıktı (AS: Çin'de 9/70, ABD'de 30/30; CAD: 4/70 vs.\ 23/30). Sadece Çin \texttt{CP-01..70} içinde bakınca AS \textbf{0.350--0.443}'e, CAD \textbf{0.383--0.390}'a çöktü. Buna karşılık \textbf{Düşük EF ($<\%55$)} ve \textbf{Triküspit Yetmezliği (TR)} \emph{hem} tek hastane içinde (\texttt{CP}-içi: EF \textbf{0.613--0.675}, TR \textbf{0.649--0.719}) \emph{hem de} hastaneler arası (\texttt{CP}$\to$\texttt{UP}: EF \textbf{0.689--0.708}, TR \textbf{0.714--0.725}) ayakta kaldı. Son olarak güçlü gerçek yürüyüşte (0~dB) Makale~1'in 4 kontrollü SQI kapısı bozuk 10~s pencerelerin \textbf{\%84.2}'sini reddederek etkin sistem yanlış alarmlarını Düşük EF'de \%90.8'den \textbf{\%14.2}'ye ve TR'de \%41.7'den \textbf{\%2.5}'e indirdi; kabul edilen kalan \%15.8 penceredeki artık FPR'nin ise sensör gürültü tabanı farkı yüzünden yüksek kaldığı (\%89.5) dürüstçe raporlandı.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Sismokardiyografi (SCG), kalp kapak hastalığı (VHD), ECG'siz teşhis, sinyal kalite indeksi (SQI), merkez karışması, iç içe çapraz doğrulama.
+\end{IEEEkeywords}
+
+\section{Giriş: 1. Makaleden Sonraki Doğal Soru}
+Bir kalp atışını iki farklı dilde düşünebilirsiniz. \textbf{ECG} kalbin \emph{elektrik kablolarını} dinler—yani kalbe ne zaman “at!” dendiğini söyler. \textbf{SCG} ise \emph{fiziksel mekaniği} hisseder—kalp kası sıkıştığında ve kapaklar açılıp kapandığında göğüs kafesine vuran minik titreşimi ölçer~\cite{Inan2015Review,Taebi2019Review}.
+
+1. makalede salıncak gibi sallanan bu SCG dalgalarını ECG kullanmadan temiz kalp atış sürelerine çevirdik (60 CEBSDB kaydında medyan 2.3~ms hata). Bu başarınca akla hemen şu soru geliyor: \emph{madem göğüsteki sarsıntıdan her atışı duyabiliyoruz, bir kalp kapağının daraldığını, kaçırdığını ya da kalbin pompasının zayıfladığını da anlayabilir miyiz?}
+
+Güncel literatür; kalp yetmezliği~\cite{Agam2026HF}, otomatik S1/S2 kalp sesi tespiti~\cite{Korsgaard2025UNet}, şiddetli aort darlığı~\cite{Pykari2026AS,Romano2024AS} ve çok-sınıflı kapak hastalıklarında~\cite{Singh2025HVDNet} umut verici sonuçlar bildiriyor. Ancak gerçek dünyada giyilebilir hastalık modelleri üç sessiz tuzağa düşüyor:
+\begin{enumerate}
+  \item \textbf{Gizli ECG desteği:} Birçok çalışma hâlâ kalp atışlarını bölmek için ECG tepelerini kullanıyor~\cite{Shandhi2019PEP}. Biz \emph{ECG tamamen kapalıyken} ne olduğunu ölçtük.
+  \item \textbf{``Hastane tabelası'' tuzağı:} Bir hastanede hastalar çoğunlukta, diğerinde azınlıktaysa yapay zekâ kalp hastalığı yerine hastanenin cihaz imzasını ezberleyebilir!
+  \item \textbf{Yürüyüş tuzağı:} Dinlenmede iyi çalışan bir model, sağlıklı bir kişi yürümeye başladığı an panikleyip yanlış hastalık alarmı verebilir~\cite{Pustozerov2024SCG,Skoric2024Motion}.
+\end{enumerate}
+
+Metni hem mühendislerin hem sağlıkçıların rahatça okuyabilmesi için tüm kısaltmaların sade karşılıklarını Tablo~\ref{tab:glossary}'da özetledik.
+
+\begin{table*}[!t]
+\centering
+\caption{Bu Makalede Geçen Kısaltmaların Sade Sözlüğü}
+\label{tab:glossary}
+\resizebox{0.96\textwidth}{!}{%
+\begin{tabular}{ll|ll}
+\toprule
+\textbf{Kısaltma} & \textbf{Sade Anlamı} & \textbf{Kısaltma} & \textbf{Sade Anlamı} \\
+\midrule
+ECG & Kalbin elektrik sinyali (altın standart referans) & SCG / GCG & Göğüs titreşimi (ivme) / dönmesi (jiroskop) \\
+VHD & Kalp Kapak Hastalıkları (dar veya kaçıran kapak) & IMU & 6-eksen sensör (3 SCG + 3 GCG ekseni) \\
+AS / AR & Aort Darlığı (dar) / Aort Yetmezliği (kaçak) & MS / MR & Mitral Darlığı (dar) / Mitral Yetmezliği (kaçak) \\
+TR & Triküspit Yetmezliği (sağ kapakta kaçak) & EF ($<$\%55) & Ejeksiyon Fraksiyonu (kalbin pompa gücü) \\
+CAD & Koroner damar / stent / baypas öyküsü & S1 / S2 (AO/AC) & Kapak açılma (S1) ve kapanma (S2) sesleri \\
+LVET & Sol ventrikül ejeksiyon (pompalama) süresi & HF (45--115~Hz) & Kapak üfürümlerinin bulunduğu yüksek frekans bandı \\
+CWT / MLP & Zaman-frekans resmi / küçük yapay sinir ağı & NCC & Kişinin kendi atım şekline benzerlik puanı (0--1) \\
+SQI & Gürültülü 10~s pencereleri eleyen 4 kontrollü kapı & FPR & Sağlıklı kişiye yanlışlıkla ``hasta'' deme yüzdesi \\
+ROC-AUC & Ayırt etme puanı (0.50 = yazı-tura, 1.00 = kusursuz) & CP / UP & Çin (70 hasta, 256~Hz) / ABD (30 hasta, 512~Hz) \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\section{Veri Setleri ve Sıfır Sızıntı Kuralları}
+Üç gerçek kamuya açık veri setini bir araya getirdik:
+\begin{itemize}
+  \item \textbf{Klinik VHD-100~\cite{Yang2021VHD}:} Göğüs üstü Shimmer 6-eksen IMU takılı 100 gerçek hasta: 70 Çin (\texttt{CP-01..70}, 256~Hz) ve 30 ABD (\texttt{UP-01..30}, 512~Hz). Tüm kayıtlar ortak 256~Hz ızgarasına (Nyquist 128~Hz) getirildi.
+  \item \textbf{Sağlıklı Dinlenme (CEBSDB~\cite{GarciaGonzalez2013CEBS}):} Yatarak sakin kaydedilmiş 20 sağlıklı gönüllü (\texttt{b001--b020}, 5000~Hz); yalnızca sağlıklı kişilerdeki yanlış alarmları ölçmek için kullanıldı.
+  \item \textbf{Gerçek İnsan Yürüyüşü~\cite{Mehrgardt2022PTT}:} 20 gerçek yürüyüş ivmeölçer kaydı (\texttt{s1\_walk--s20\_walk}, 500~Hz; parmak klipsi IMU). Sağlıklı CEBSDB üzerine $+5$~dB (orta yürüyüş) ve $0$~dB (güçlü yürüyüş) seviyelerinde eklendi.
+\end{itemize}
+
+\textbf{İki değişmez kural:} (1)~\emph{\%100 ECG'siz tahmin}—sınıflandırıcıya hiçbir zaman ECG kanalı veya manuel etiket girmez. (2)~\emph{Kesin hasta-bazlı Nested 5-Fold CV}—bir hastanın tüm atımları ya tamamen eğitimde ya tamamen testte yer alır; model seçimi bile iç döngüde (3-fold) testten gizli yapılır. Güven aralıkları 1000 tekrarlı \textbf{\%95 Bootstrap CI} ile hesaplanır.
+
+\section{Sistem Nasıl Çalışıyor? (Dört Sade Yükseltme)}
+
+\subsection{1. 45--115~Hz Üfürüm (``Islık'') Bandını Açmak}
+Bir bahçe hortumundan rahatça su akarken ses çıkmaz; hortumu ortasından biraz sıkarsanız \emph{ince bir tıslama} başlar. Daralmış veya kaçıran kalp kapağı da kana aynı şeyi yapar. Eski v1 kodumuz yalnızca 5--45~Hz arasını tutuyordu—atım bulmak için harika ama \emph{o yüksek frekanslı tıslamayı (üfürümü) çöpe atıyordu!} Bu yüzden atım bulmayı 5--45~Hz'de bırakıp, özellik çıkarımı için 3 eksende ve büyüklük vektöründe paralel \textbf{45--115~Hz} bandını açtık (boyutsuz HF/Kardiyak oranı, 45--80 ve 80--115~Hz alt-bant payları, HF tepe faktörü, spektral düzlük ve \%85/\%95 roll-off).
+
+\subsection{2. S1 ve S2'yi Duymak İçin 600~ms Pencere}
+Her kalp atışının iki mekanik sesi vardır: \textbf{S1} (kanın dışarı fırlatıldığı açılma, AO, $t=0$~ms) ve \textbf{S2} (aort kapağının kapandığı ses, AC, ~220--420~ms sonra). Eski v1 kodu sadece $\pm 150$~ms kestiği için cümlenin ikinci yarısını (S2'yi) tamamen kaçırıyordu! Pencereyi \textbf{600~ms ($[-100, +500]$~ms)} yaptığımızda (Şekil~\ref{fig:s1s2}) ECG olmadan \textbf{LVET} (pompalama süresi), nabızdan bağımsız \textbf{LVET/RR}, \textbf{S2/S1 enerji oranı}, S1/S2 genişlikleri (FWHM) ve sistolik/diyastolik HF oranlarını çıkarabildik.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/fig_s1_s2_template_as_vs_nonas.png}
+\caption{100 klinik VHD hastasında ECG'siz 600~ms S1+S2 ortalama kalp atış şablonları (ortalama $\pm$ SE). Pencere genişleyince S2 kapak kapanma bölgesi ($+200$--$+420$~ms) tam olarak yakalanmaktadır.}
+\label{fig:s1s2}
+\end{figure*}
+
+\subsection{3. Vuruş-Bazlı Zaman-Frekans Resmi (Morlet CWT + MLP)}
+2 dakikalık bir kaydı tek satır ortalamaya indirmek, bütün bir şarkıyı tek bir ses yüksekliği sayısıyla özetlemeye benzer; ince kapak klikleri silikleşir. Bunun yerine her hastanın en temiz 40 adet 600~ms vuruşunu alıp 6 bantlı \textbf{Morlet CWT} zaman-frekans haritası (8--95~Hz $\times$ 6 dilim) + 3-eksen/HF dalga formunu çıkardık. Küçük bir yapay sinir ağını (\texttt{MLPClassifier}, 64--32 nöron) \emph{sadece eğitim hastalarının vuruşlarıyla} eğittik ve test hastasının kendi vuruşlarını medyan olasılıkla birleştirip tablosal modelle (0.65/0.35) harmanladık.
+
+\subsection{4. Kapı Görevlisi: 4 Kontrollü SQI Kapısı (Detaylı Anlatım)}
+\textbf{SQI (Sinyal Kalite İndeksi)}, hastalık modelinin önündeki akıllı bir güvenlik kapısıdır. Sürekli sinyali \textbf{10 saniyelik pencerelere} böler ve \%100 ECG'siz şu 4 kontrolü yapar. \emph{Biri bile kalırsa model susar (ret/abstention):}
+\begin{enumerate}
+  \item \textbf{Yeterince atım var mı? ($n_{\text{atım}} \ge 5$):} Sakin bir kalp bile 10 saniyede 5'ten fazla atar; azsa sensör kaymıştır.
+  \item \textbf{Şekil gerçekten kalbe benziyor mu? ($\text{NCC}_{\text{med}} \ge 0.82$):} Atımlar kişinin kendi öğrenilmiş şablonuna en az 0.82 oranında benzemelidir (1.0 = birebir aynı).
+  \item \textbf{Alttan yürüyüş sarsıntısı geliyor mu? ($R_{\text{LF}} \le 2.0$):} Makale~1'deki en kritik tuzak! Ağır yürüyüşte düzenli ayak sesleri şablonu kandırıp $\text{NCC} \approx 0.79$ verebiliyor. Yürüyüş \textbf{0.5--4.5~Hz}, kalp ise \textbf{5--45~Hz} bandındadır. Eğer $R_{\text{LF}} = \text{RMS}_{0.5\text{--}4.5}/\text{RMS}_{5\text{--}45} > 2.0$ ise pencere anında reddedilir.
+  \item \textbf{Ritim biyolojik olarak düzgün mü? ($\ge \%70$ geçerli RR):} Atım araları 300--1800~ms ($\sim$33--200 bpm) içinde kalmalı ve ardışık iki atım arasında 350~ms'den büyük ani sıçrama olmamalıdır.
+\end{enumerate}
+
+\section{Sonuçlar: Manşet Skorları, Gerçeklik Kontrolü ve Yürüyüş Güvenliği}
+
+\textbf{Metriklerin kısa anlamı:} \textbf{ROC-AUC} hastayı sağlamdan ayırma başarısıdır (0.50 = yazı-tura, 0.70--0.80 = anlamlı, 0.90+ = çok güçlü). \textbf{PR-AUC} nadir hastalıklardaki kesinliği, \textbf{Dengeli Doğruluk (BalAcc)} ise hastayı yakalama (\textbf{Sens}) ve sağlamı eleme yüzdelerinin ortalamasını verir.
+
+\subsection{1. Adım: Birleşik 100 Hastada Nested 5-Fold CV}
+Tablo~\ref{tab:ablation} doğrudan CSV dosyasından otomatik üretilmiştir; her satırın son sütunu kesinlikle o satırda \emph{kazanan modele} (SCG veya 6-Ax) aittir (Şekil~\ref{fig:ablation}--\ref{fig:roc}). 100 hasta birleşik bakıldığında AS (0.660$\to$\textbf{0.862}), CAD (0.608$\to$\textbf{0.773}) ve AR (0.479$\to$\textbf{0.743}) büyük sıçrama yapmış gibi görünür.
+
+\begin{table*}[!t]
+\centering
+\caption{Sıkı Nested 5-Fold CV (Birleşik VHD-100; $^{\dagger}$Merkez Dengesizliğinden Etkileniyor --- Bkz.\ Tablo~\ref{tab:center})}
+\label{tab:ablation}
+\resizebox{0.96\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Hedef (Poz.)} & \textbf{v1 Temel} & \textbf{+HF} & \textbf{+S1/S2} & \textbf{Ens (SCG)} & \textbf{Ens (6-Ax)} & \textbf{Kazanan: \%95 CI / PR / BalAcc / Sens} \\
+\midrule
+Aort Darlığı (39)$^{\dagger}$ & 0.660 & 0.794 & 0.858 & 0.862 & 0.852 & SCG: $[0.77,0.94]$ / 0.837 / 80.2\% / 71.8\% \\
+\textbf{Düşük EF $<$55\% (32)} & 0.767 & 0.733 & 0.762 & 0.770 & 0.743 & SCG: $[0.68,0.85]$ / 0.583 / 57.3\% / 21.9\% \\
+Koroner Öykü (27)$^{\dagger}$ & 0.608 & 0.723 & 0.773 & 0.728 & 0.749 & 6-Ax: $[0.63,0.85]$ / 0.541 / 67.2\% / 48.1\% \\
+Aort Yetm. (28)$^{\dagger}$ & 0.479 & 0.642 & 0.611 & 0.696 & 0.743 & 6-Ax: $[0.63,0.84]$ / 0.558 / 58.0\% / 28.6\% \\
+\textbf{Triküspit Yetm. (40)} & 0.741 & 0.663 & 0.660 & 0.579 & 0.645 & 6-Ax: $[0.54,0.76]$ / 0.525 / 56.7\% / 45.0\% \\
+Mitral Yetm. (51) & 0.682 & 0.665 & 0.651 & 0.657 & 0.629 & SCG: $[0.54,0.76]$ / 0.607 / 61.9\% / 64.7\% \\
+Mitral Darlığı (23) & 0.588 & 0.475 & 0.508 & 0.477 & 0.494 & 6-Ax: $[0.36,0.63]$ / 0.287 / 49.8\% / 8.7\% \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_paper2_sota_auc_comparison.png}
+\caption{Birleşik VHD-100 üzerinde Nested 5-Fold CV ROC-AUC ilerlemesi. Bu grafik mutlaka Şekil~\ref{fig:center}'deki hastane karışması denetimiyle birlikte okunmalıdır.}
+\label{fig:ablation}
+\end{figure*}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.92\columnwidth]{figures/fig_nested_roc_curves_with_ci.png}
+\caption{Birleşik VHD-100 için \%95 Bootstrap güven aralıklı Nested 5-Fold CV ROC eğrileri.}
+\label{fig:roc}
+\end{figure}
+
+\subsection{2. Adım: Gerçeklik Kontrolü (``Hastane Tabelasını Okumak'')}
+\texttt{AS = 0.862} sonucunu kutlamadan önce şüpheci davrandık: \emph{ya model kalp kapağı yerine hastane tabelasını okuyorsa?}
+
+Tablo~\ref{tab:center} ve Şekil~\ref{fig:center} bu kontrolün ne kadar hayati olduğunu kanıtlıyor. Çin (\texttt{CP-01..70}, 256~Hz) grubunda sadece 9/70 AS varken ABD (\texttt{UP-01..30}, 512~Hz) grubunda 30/30 (\%100) AS var. 45--115~Hz ve S1/S2 özellikleri eklendiğinde basit bir lojistik regresyon \textbf{ABD vs.\ Çin hastanesini} \textbf{0.971--0.984 ROC-AUC} ile ayırt ediyor! Tek hastane içinde (sadece Çin \texttt{CP-01..70}) bakınca \textbf{AS 0.350--0.443}'e, \textbf{CAD 0.383--0.390}'a çöküyor.
+
+Gerçekten ayakta kalan hedefler \textbf{Düşük EF ($<\%55$)} ve \textbf{TR}'dir. İkisi de hem tek hastane içinde (\texttt{CP}-içi: EF 0.613--0.675, TR 0.649--0.719) hem de hiç görülmemiş ABD hastanesinde (boyutsuz \texttt{CP}$\to$\texttt{UP}: \textbf{TR = 0.714} [ham 0.725], \textbf{EF = 0.689} [ham 0.708]) tutarlı biçimde çalışmaktadır.
+
+\begin{table*}[!t]
+\centering
+\caption{Merkez Karışması Denetimi: Birleşik 100 Hasta vs.\ Sadece Çin \texttt{CP}-İçi (n=70, LogReg 5-Fold CV AUC; $^{\dagger}$Aşırı Merkez Dengesizliği)}
+\label{tab:center}
+\resizebox{0.94\textwidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Hedef} & \textbf{CP Poz.} & \textbf{UP Poz.} & \textbf{100: v1} & \textbf{100: +HF} & \textbf{100: +S1/2} & \textbf{CP: v1} & \textbf{CP: +HF} & \textbf{CP: +S1/2} \\
+\midrule
+\textbf{Hastane (UP vs.\ CP)} & 0/70 & 30/30 & 0.830 & 0.971 & 0.984 & --- & --- & --- \\
+AS$^{\dagger}$ & 9/70 & 30/30 & 0.672 & 0.802 & 0.845 & 0.443 & 0.439 & 0.350 \\
+MR & 47/70 & 4/30 & 0.647 & 0.668 & 0.654 & 0.531 & 0.517 & 0.477 \\
+\textbf{TR} & 31/70 & 9/30 & 0.755 & 0.746 & 0.685 & 0.719 & 0.679 & 0.649 \\
+AR$^{\dagger}$ & 28/70 & 0/30 & 0.496 & 0.693 & 0.645 & 0.463 & 0.570 & 0.560 \\
+MS & 18/70 & 5/30 & 0.609 & 0.510 & 0.507 & 0.747 & 0.634 & 0.540 \\
+\textbf{Düşük EF ($<$55\%)} & 25/70 & 7/30 & 0.675 & 0.698 & 0.686 & 0.613 & 0.675 & 0.645 \\
+CAD$^{\dagger}$ & 4/70 & 23/30 & 0.553 & 0.756 & 0.811 & 0.386 & 0.390 & 0.383 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_center_confounding_audit.png}
+\caption{Kritik merkez karışması denetimi. Sol: HF ve S1/S2 özellikleri hastaneyi (ABD vs.\ Çin) 0.971--0.984 AUC ile ayırıyor. Sağ: birleşik AS (0.85) tek hastane içinde 0.35'e çökerken Düşük EF ve TR ayakta kalıyor.}
+\label{fig:center}
+\end{figure*}
+
+\subsection{3. Adım: Yürüyüş Güvenliği — SQI Kapısı Sağlıklı Kişiyi Koruyor mu?}
+Tablo~\ref{tab:sqi} ve Şekil~\ref{fig:sqi} iki ayrı metriği yan yana verir: (1)~\textbf{Etkin Sistem FPR} (reddedilen pencereler susup yanlış alarm vermediği için tüm pencereler üzerindeki oran) ve (2)~\textbf{Kabulde Artık FPR} (kapıdan geçen pencereler içinde hâlâ kaçı yanlış?).
+
+0~dB güçlü yürüyüşte 4 kontrollü SQI kapısı bozuk pencerelerin \textbf{\%84.2}'sini reddederek etkin yanlış alarmları Düşük EF'de \%90.8$\to$\textbf{\%14.2}, TR'de \%41.7$\to$\textbf{\%2.5}'e düşürür. Ancak kapıdan geçen kalan \%15.8 penceredeki artık FPR, CEBSDB (5000~Hz) ve Shimmer (256~Hz) gürültü tabanı farkı yüzünden yüksektir (EF: \%89.5; VHD-içi AS dinlenmede bile \%99.0). Aynı sıkı kapı 100 klinik VHD hastasının dinlenme pencerelerinin \textbf{\%46.5'ini (279/600)} kabul eder. Dolayısıyla \textbf{Sağlıklı-vs-VHD} ön taraması (Dinlenme \%1.7, Yürüyüş \%0.0 etkin FPR) ilk katman olarak şarttır.
+
+\begin{table*}[!t]
+\centering
+\caption{20 Sağlıklı Denekte Çift Göstergeli SQI Kapısı (10~s Pencereler): Etkin Sistem FPR vs.\ Kabul Edilen Pencere FPR}
+\label{tab:sqi}
+\resizebox{0.90\textwidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Model} & \textbf{Koşul} & \textbf{Kapısız} & \textbf{Etkin FPR} & \textbf{Kabulde FPR} & \textbf{Ret} \\
+\midrule
+Düşük EF ($<$55\%) & Dinlenme & 28.3\% & \textbf{20.0\%} & 23.1\% & 13.3\% \\
+Düşük EF ($<$55\%) & Yürüyüş $+5$~dB & 67.5\% & \textbf{30.8\%} & 61.7\% & 50.0\% \\
+Düşük EF ($<$55\%) & Yürüyüş $0$~dB & 90.8\% & \textbf{14.2\%} & 89.5\% & 84.2\% \\
+Aort Darlığı (AS) & Dinlenme & 98.3\% & \textbf{85.8\%} & 99.0\% & 13.3\% \\
+Aort Darlığı (AS) & Yürüyüş $+5$~dB & 99.2\% & \textbf{49.2\%} & 98.3\% & 50.0\% \\
+Aort Darlığı (AS) & Yürüyüş $0$~dB & 100.0\% & \textbf{15.8\%} & 100.0\% & 84.2\% \\
+Triküspit Yetm.\ (TR) & Dinlenme & 49.2\% & \textbf{37.5\%} & 43.3\% & 13.3\% \\
+Triküspit Yetm.\ (TR) & Yürüyüş $+5$~dB & 41.7\% & \textbf{15.0\%} & 30.0\% & 50.0\% \\
+Triküspit Yetm.\ (TR) & Yürüyüş $0$~dB & 41.7\% & \textbf{2.5\%} & 15.8\% & 84.2\% \\
+Sağlıklı vs.\ VHD (10 kişi) & Dinlenme & 6.7\% & \textbf{1.7\%} & 1.9\% & 13.3\% \\
+Sağlıklı vs.\ VHD (10 kişi) & Yürüyüş $+5$~dB & 3.3\% & \textbf{0.0\%} & 0.0\% & 51.7\% \\
+Sağlıklı vs.\ VHD (10 kişi) & Yürüyüş $0$~dB & 0.0\% & \textbf{0.0\%} & 0.0\% & 90.0\% \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_sqi_fpr_reduction.png}
+\caption{SQI kapısı olmadan (kırmızı) yürüyüş yanlış alarmları \%91--\%100'e çıkar. 4 kontrollü SQI kapısı (yeşil) 0~dB pencerelerin \%84.2'sini reddederek etkin yanlış alarmları keskin biçimde düşürür.}
+\label{fig:sqi}
+\end{figure*}
+
+\subsection{Güncel Literatürdeki Yerimiz (2021--2026)}
+Tablo~\ref{tab:sota}, protokol farklarını (sağlıklı kontrol vs.\ VHD-içi ayrım, çoklu sensör, ECG kullanımı) koruyarak çalışmamızı son yıllardaki SCG çalışmalarıyla yan yana sunar.
+
+\begin{table*}[!t]
+\centering
+\caption{Güncel SCG Klinik Hastalık Çalışmaları ile Bağlam Kıyaslaması (2021--2026)}
+\label{tab:sota}
+\resizebox{0.94\textwidth}{!}{%
+\begin{tabular}{llll}
+\toprule
+\textbf{Çalışma} & \textbf{Görev ve Kohort} & \textbf{ECG Var mı?} & \textbf{Ana Sonuç / Protokol Notu} \\
+\midrule
+Yang vd.\ (2021)~\cite{Yang2021VHD} & VHD-100 açık veri seti & Evet (etiketli) & 6-eksen açık IMU verisini yayımladı \\
+Romano vd.\ (2024)~\cite{Romano2024AS} & AS vs.\ sağlıklı (çok nokta) & Hayır (ECG'siz) & Birden çok göğüs noktasında yüksek AS başarısı \\
+Singh vd.\ (2025)~\cite{Singh2025HVDNet} & HVDNet 3-eksen SCG & Vuruş bölütleme & Güçlü çok-sınıflı VHD derin öğrenme modeli \\
+Korsgaard vd.\ (2025)~\cite{Korsgaard2025UNet} & U-Net kalp sesi / fidüsyal & Eğitim ref. & Otomatik S1/S2 nokta tespiti \\
+Pyk{\"a}ri vd.\ (2026)~\cite{Pykari2026AS} & Şiddetli AS (CWT + SCG) & Minimal/ref. & Güçlü şiddetli AS taraması \\
+Agam vd.\ (2026)~\cite{Agam2026HF} & Kalp yetmezliği (HF / HFrEF) & Klinik ref. & AUC 0.820 (HF) / 0.929 (HFrEF) \\
+\textbf{Bu çalışma (2026)} & \textbf{VHD-100 + Merkez \& SQI Denetimi} & \textbf{\%100 ECG'siz} & \textbf{Gerçekçi sonuç: EF (0.69--0.77) \& TR (0.71) + SQI Kapısı} \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\section{Açık Sınırlar ve Sade Özet}
+Beş somut sınır: (1)~\textbf{Merkez karışması} VHD-100'de birleşik AS (0.862) ve CAD (0.773) iddialarını geçersiz kılar; gelecekteki kapak çalışmaları aynı örnekleme hızında dengeli merkezler gerektirir. (2)~\textbf{0.50 eşiğinde düşük duyarlılık} (Düşük EF: \%21.9--\%28.1) tarama için eşik ayarı ve çoklu pencere ortalaması ister. (3)~\textbf{Etiket okuma sınırı:} \texttt{*-SCG.mat} içindeki \texttt{R\_loc} alanı MATLAB \texttt{MCOS duration} nesnesi olduğundan \texttt{scipy.io} ile $n=0/100$ okunabildi (AC etiketi de yok). (4)~PyTorch bulunmadığından vuruş-bazlı ağ olarak CWT+MLP kullanıldı. (5)~Shimmer ve CEBSDB HF gürültü tabanları farklıdır.
+
+\textbf{Tek cümlelik özet:} Dürüst bir denetim parlak bir manşet sayısından daha değerlidir; VHD-100 üzerinde tek bir göğüs ivmeölçeri—hiç ECG kullanmadan—\textbf{Düşük EF} ve \textbf{TR} için gerçek, hastaneler arası taşınabilen sinyal verirken, Makale~1'in 4 kontrollü SQI kapısı yürüyüş kaynaklı sistem yanlış alarmlarını büyük ölçüde susturur.
+
+\FloatBarrier
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

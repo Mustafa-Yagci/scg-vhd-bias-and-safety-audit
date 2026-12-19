@@ -1,0 +1,8 @@
+numpy>=1.26
+scipy>=1.11
+pandas>=2.1
+scikit-learn>=1.4
+matplotlib>=3.8
+openpyxl>=3.1
+PyWavelets>=1.5
+wfdb>=4.1

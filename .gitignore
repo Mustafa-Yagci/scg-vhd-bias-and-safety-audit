@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+.mplconfig/
+cache/
+*.npz
+*.mat
+vhd_dataset/
+.DS_Store
+Thumbs.db

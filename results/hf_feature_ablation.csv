@@ -1,0 +1,8 @@
+﻿disease,positives,v1_5_45Hz_auc,v1_plus_HF_45_115Hz_auc,delta_hf_auc,plus_S1S2_auc,delta_s1s2_auc
+Aortic Stenosis (AS),39,0.6599,0.794,0.1341,0.8583,0.0643
+Mitral Regurgitation (MR),51,0.6823,0.6651,-0.0172,0.6515,-0.0136
+Tricuspid Regurgitation (TR),40,0.7408,0.6633,-0.0775,0.6604,-0.0029
+Aortic Regurgitation (AR),28,0.4787,0.6419,0.1632,0.6106,-0.0312
+Mitral Stenosis (MS),23,0.5884,0.4754,-0.1129,0.5076,0.0322
+Reduced EF (<55%),32,0.767,0.733,-0.034,0.7624,0.0294
+Coronary History (CAD/PCI),27,0.6078,0.723,0.1152,0.7727,0.0497

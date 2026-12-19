@@ -1,0 +1,13 @@
+﻿model,condition,n_windows,ungated_fpr_pct,sqi_gated_fpr_on_accepted_pct,system_effective_fpr_pct,abstention_rate_pct,accepted_windows
+Reduced EF (<55%),Rest,120,28.3,23.1,20.0,13.3,104
+Reduced EF (<55%),Walk_+5dB,120,67.5,61.7,30.8,50.0,60
+Reduced EF (<55%),Walk_0dB,120,90.8,89.5,14.2,84.2,19
+Aortic Stenosis (AS),Rest,120,98.3,99.0,85.8,13.3,104
+Aortic Stenosis (AS),Walk_+5dB,120,99.2,98.3,49.2,50.0,60
+Aortic Stenosis (AS),Walk_0dB,120,100.0,100.0,15.8,84.2,19
+Tricuspid Regurg. (TR),Rest,120,49.2,43.3,37.5,13.3,104
+Tricuspid Regurg. (TR),Walk_+5dB,120,41.7,30.0,15.0,50.0,60
+Tricuspid Regurg. (TR),Walk_0dB,120,41.7,15.8,2.5,84.2,19
+Healthy vs. VHD,Rest,60,6.7,1.9,1.7,13.3,52
+Healthy vs. VHD,Walk_+5dB,60,3.3,0.0,0.0,51.7,29
+Healthy vs. VHD,Walk_0dB,60,0.0,0.0,0.0,90.0,6
