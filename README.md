@@ -9,8 +9,8 @@
 ---
 
 ## Papers & Overleaf Packages (Cleaned Final Release)
+- **Final English IEEE PDF (8 pp., `IEEEtran` Overleaf Compile):** [`paper/SCG_Paper2_VHD_EN.pdf`](paper/SCG_Paper2_VHD_EN.pdf)
 - **Final Turkish IEEE PDF (10 pp., Direct Clean Render):** [`paper/SCG_Paper2_VHD_TR.pdf`](paper/SCG_Paper2_VHD_TR.pdf)
-- **Previous Compiled English IEEE PDF (v2):** [`paper/SCG_Paper2_VHD_EN.pdf`](paper/SCG_Paper2_VHD_EN.pdf)
 - **Final Overleaf Sources (`IEEEtran`, EN & TR):** [`paper/overleaf_en/`](paper/overleaf_en/) · [`paper/overleaf_tr/`](paper/overleaf_tr/)
 - **Ready-to-Upload Overleaf ZIPs (Final EN & TR):** [`paper/overleaf_makale2_final_EN.zip`](paper/overleaf_makale2_final_EN.zip) · [`paper/overleaf_makale2_final_TR.zip`](paper/overleaf_makale2_final_TR.zip)
 - **Companion Signal-Processing Paper (Paper 1):** [`Mustafa-Yagci/scg-ecg-free-rr-sqi`](https://github.com/Mustafa-Yagci/scg-ecg-free-rr-sqi)
@@ -52,8 +52,8 @@ Inspecting raw MATLAB files uncovered three major data bugs fixed in v3/v4: (1) 
 ```text
 scg-vhd-100-center-audit-sqi/
 ├── paper/
+│   ├── SCG_Paper2_VHD_EN.pdf        # Final compiled English IEEE PDF (8 pp.)
 │   ├── SCG_Paper2_VHD_TR.pdf        # Final cleaned Turkish IEEE PDF (10 pp.)
-│   ├── SCG_Paper2_VHD_EN.pdf        # Compiled English PDF (v2)
 │   ├── overleaf_en/                 # Final cleaned English IEEEtran source
 │   ├── overleaf_tr/                 # Final cleaned Turkish IEEEtran source
 │   ├── overleaf_makale2_final_EN.zip
