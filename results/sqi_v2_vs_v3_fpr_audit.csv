@@ -1,0 +1,16 @@
+﻿model,condition,n_windows,ungated_fpr_pct,v2_eff_fpr_pct,v2_abstain_pct,v3_eff_fpr_pct,v3_abstain_pct
+Reduced EF (<55%),Rest,120,27.5,25.8,1.7,25.8,2.5
+Reduced EF (<55%),Walk_+5dB,120,68.3,45.0,30.8,40.8,36.7
+Reduced EF (<55%),Walk_0dB,120,93.3,22.5,75.8,13.3,85.0
+Aortic Stenosis (AS),Rest,120,56.7,55.0,1.7,54.2,2.5
+Aortic Stenosis (AS),Walk_+5dB,120,76.7,51.7,30.8,46.7,36.7
+Aortic Stenosis (AS),Walk_0dB,120,80.8,20.8,75.8,13.3,85.0
+Tricuspid Regurg. (TR),Rest,120,21.7,20.8,1.7,20.0,2.5
+Tricuspid Regurg. (TR),Walk_+5dB,120,26.7,17.5,30.8,15.0,36.7
+Tricuspid Regurg. (TR),Walk_0dB,120,32.5,5.8,75.8,4.2,85.0
+Arrhythmia / AFib-like,Rest,120,4.2,2.5,1.7,1.7,2.5
+Arrhythmia / AFib-like,Walk_+5dB,120,10.0,2.5,30.8,0.8,36.7
+Arrhythmia / AFib-like,Walk_0dB,120,34.2,2.5,75.8,0.8,85.0
+Healthy vs. VHD,Rest,60,20.0,18.3,1.7,18.3,1.7
+Healthy vs. VHD,Walk_+5dB,60,35.0,31.7,21.7,28.3,28.3
+Healthy vs. VHD,Walk_0dB,60,33.3,5.0,76.7,5.0,83.3

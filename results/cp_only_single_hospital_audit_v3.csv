@@ -1,0 +1,12 @@
+﻿target,cp_n,cp_pos,cp_auc_kbest
+Aortic Stenosis (AS),70,9,0.5118
+Mitral Regurgitation (MR),70,47,0.4468
+Tricuspid Regurgitation (TR),70,31,0.6518
+Aortic Regurgitation (AR),70,28,0.6293
+Mitral Stenosis (MS),70,18,0.5524
+Reduced EF (<55%),70,25,0.6782
+Coronary History (CAD/PCI),70,4,nan
+Arrhythmia / AFib-like (ECG),70,31,0.9553
+LV Dilatation (LVIDd>=55mm),70,36,0.5074
+LAD >= 45 mm (CP only),70,48,0.643
+TAPSE < 17 mm (CP only),65,9,0.6508

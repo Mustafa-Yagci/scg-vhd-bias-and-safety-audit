@@ -1,0 +1,10 @@
+﻿disease,cp_pos,up_pos,v1_raw_auc,dimless_auc
+Aortic Stenosis (AS),9,30,nan,nan
+Mitral Regurgitation (MR),47,4,0.4615,0.5962
+Tricuspid Regurgitation (TR),31,9,0.7778,0.7725
+Aortic Regurgitation (AR),28,0,nan,nan
+Mitral Stenosis (MS),18,5,0.632,0.624
+Reduced EF (<55%),25,7,0.7578,0.7267
+Coronary History (CAD/PCI),4,23,0.3416,0.472
+Arrhythmia / AFib-like (ECG),31,12,0.9306,0.9491
+LV Dilatation (LVIDd>=55mm),36,5,0.664,0.792

@@ -1,0 +1,13 @@
+﻿model,condition,n,ungated_fpr_pct,sqi_v3_eff_fpr_pct,sqi_v3_abstain_pct
+Arrhythmia / AFib,SensSmartTech Rest,32,3.1,0.0,3.1
+Arrhythmia / AFib,SensSmartTech Tachy,32,12.5,0.0,62.5
+Arrhythmia / AFib,CEBSDB Rest,120,4.2,1.7,2.5
+Arrhythmia / AFib,CEBSDB Walk 0dB,120,34.2,0.8,85.0
+Reduced EF (<55%),SensSmartTech Rest,32,71.9,68.8,3.1
+Reduced EF (<55%),SensSmartTech Tachy,32,75.0,21.9,62.5
+Reduced EF (<55%),CEBSDB Rest,120,27.5,25.8,2.5
+Reduced EF (<55%),CEBSDB Walk 0dB,120,93.3,13.3,85.0
+Aortic Stenosis (AS),SensSmartTech Rest,32,15.6,12.5,3.1
+Aortic Stenosis (AS),SensSmartTech Tachy,32,87.5,34.4,62.5
+Aortic Stenosis (AS),CEBSDB Rest,120,56.7,54.2,2.5
+Aortic Stenosis (AS),CEBSDB Walk 0dB,120,80.8,13.3,85.0

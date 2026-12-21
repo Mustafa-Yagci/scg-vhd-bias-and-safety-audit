@@ -1,248 +1,349 @@
-\documentclass[conference]{IEEEtran}
+\documentclass[journal]{IEEEtran}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
-\usepackage{placeins}
-\usepackage{hyperref}
 \usepackage{cite}
+\usepackage{url}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
 
-\title{What Heart Diseases Can a Chest Accelerometer Detect Without ECG? A Plain-Language, Center-Audited, Zero-Leakage Study on 100 Clinical VHD Patients With SQI-Gated Walking Safety}
+\renewcommand{\arraystretch}{1.10}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\usepackage{flushend}
 
-\author{\IEEEauthorblockN{Mustafa Ya\u{g}c{\i}}
-\IEEEauthorblockA{Department of Electronic Engineering, University of Palermo (UNIPA), Italy}}
+\markboth{IEEE Transactions on Biomedical Engineering (Manuscript Preprint)}{Ya\u{g}c\i: ECG-Free Diagnostic Boundary of Chest Mechanocardiography}
+
+\title{Which Heart Diseases Can a Chest Accelerometer and Gyroscope Detect Without ECG? A 4-Cohort (225-Subject) Audit, Definitive Diagnostic Boundary, and Engineering Roadmap}
+
+\author{Mustafa~Ya\u{g}c\i\\
+{\normalsize Department of Engineering, Universit\`a degli Studi di Palermo (UNIPA)}\\
+{\normalsize Palermo, Italy}\\
+{\normalsize GitHub Repository: \url{https://github.com/Mustafa-Yagci/scg-vhd-100-center-audit-sqi}}}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-In our companion paper (Paper~1), we showed that a tiny chest accelerometer (seismocardiography, SCG) can track heartbeats almost as accurately as an electrocardiogram (ECG)—without touching ECG at all. That immediately raises a practical follow-up question: \emph{if we can feel every heartbeat from chest vibrations alone, which actual heart diseases can we detect, and when can the system fool itself?} We test a strictly 100\% ECG-free pipeline on \textbf{100 real clinical patients with valvular heart disease (VHD)}—70 recorded in China (\texttt{CP-01..70}, 256~Hz) and 30 in the US (\texttt{UP-01..30}, 512~Hz)—using zero-leakage, patient-level \textbf{Nested 5-Fold Cross-Validation}. We also stress-test two failure modes that often stay hidden in wearable papers: \textbf{hospital/hardware confounding} and \textbf{walking-induced false alarms}. When we pooled all 100 patients and added a 45--115~Hz murmur band, 600~ms S1--S2 valve timing (\texttt{LVET}, \texttt{LVET/RR}, \texttt{S2/S1}), and a beat-level Morlet CWT neural network (MLP), pooled \textbf{Aortic Stenosis (AS)} jumped from 0.660 to \textbf{0.862 ROC-AUC} (95\% CI $[0.77, 0.94]$), \textbf{Coronary History (CAD)} from 0.608 to \textbf{0.773}, and \textbf{Aortic Regurgitation (AR)} from 0.479 to \textbf{0.743}. \emph{Then we ran a sanity check that changed the whole story:} those same features recognize \textbf{which hospital the recording came from (US vs.\ China)} with \textbf{0.971--0.984 ROC-AUC}, and disease labels are heavily skewed between sites (AS: 9/70 in China vs.\ 30/30 in the US; CAD: 4/70 vs.\ 23/30). Strictly inside China \texttt{CP-01..70} alone, AS collapses to \textbf{0.350--0.443} and CAD to \textbf{0.383--0.390}. By contrast, \textbf{Reduced Ejection Fraction ($\text{EF}<55\%$)} and \textbf{Tricuspid Regurgitation (TR)} survive \emph{both} single-hospital testing (\texttt{CP}-only: EF \textbf{0.613--0.675}, TR \textbf{0.649--0.719}) \emph{and} cross-hospital transfer (\texttt{CP}$\to$\texttt{UP}: EF \textbf{0.689--0.708}, TR \textbf{0.714--0.725}). Finally, under strong real walking noise (0~dB SNR), Paper~1's four-check ECG-free SQI gate abstains on \textbf{84.2\%} of corrupted 10~s windows, cutting system-level effective false alarms from 90.8\% to \textbf{14.2\%} (Reduced EF) and 41.7\% to \textbf{2.5\%} (TR)—while honestly showing that residual FPR on the remaining 15.8\% accepted windows stays elevated (89.5\% for EF) because of cross-sensor noise-floor shift.
+Chest-mounted inertial sensors---capturing linear seismocardiography (SCG) and rotational gyrocardiography (GCG)---offer an electrode-free alternative to electrocardiography (ECG), yet their true diagnostic boundary remains obscured by beat-level data leakage and cross-hospital confounding in prior machine-learning studies. In this audit, we evaluate 4 independent open-access cohorts totaling 225 unique subjects (307 recordings): (1) CEBSDB (20 healthy volunteers, 60 resting/music recordings plus 20 real walking stress tests), (2) VHD-100 (100 valvular heart disease patients from two hospitals, axis-corrected 6-axis SCG+GCG), (3) SCG-RHC (73 heart failure patients undergoing invasive right-heart catheterization, 83 recordings), and (4) SensSmartTech (32 healthy volunteers recorded at rest and during 142.2~bpm post-exercise sinus tachycardia). All inference pipelines operate 100\% ECG-free, using ECG, echocardiography, and catheterization strictly as reference labels. Zero-leakage, single-hospital, and external validations separate 16 cardiac targets into three performance tiers. Validated detection ($\ge 0.85$): beat-to-beat RR/HRV timing (96.5\%--100.0\% median F1 on mid-chest sensors) and active irregular arrhythmia / AFib-like rhythm screening (single-hospital CP-only AUC = 0.961, deconfounded 0.984, zero-shot external VHD$\rightarrow$SCG-RHC 0.770, with 0.0\% false-positive rate [FPR] on SensSmartTech rest, 1.7\% on CEBSDB rest, 0.0\% during 142~bpm exercise tachycardia, and 0.8\% during 0~dB walking). Preliminary signal ($0.64$--$0.84$): left-ventricular wall thickening ($\ge 12$~mm: 0.732), right-ventricular dysfunction (TAPSE $< 17$~mm: 0.710), reduced ejection fraction (EF $< 55\%$: 0.708), and severe hemodynamic aortic stenosis (0.650). Single-snapshot insufficient ($< 0.64$): moderate valvular regurgitations/stenoses (MR 0.448, MS 0.499, AR 0.526, center-confounded AS 0.348) and uncalibrated cross-patient catheter pressures (PCWP 0.620, PAM 0.628). Finally, we outline a four-step roadmap---ECG/echocardiography-anchored training and initial calibration, within-subject baseline ($\Delta$) tracking, age- and device-matched cohorts, and acoustic phonocardiography (PCG) fusion---to advance structural and hemodynamic targets.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Seismocardiography (SCG), valvular heart disease (VHD), ECG-free diagnosis, signal quality index (SQI), center confounding, nested cross-validation.
+Seismocardiography (SCG), gyrocardiography (GCG), kinocardiography, arrhythmia screening, valvular heart disease, right-heart catheterization, data leakage, diagnostic boundary.
 \end{IEEEkeywords}
 
-\section{Introduction: The Question After Paper~1}
-Think of a heartbeat in two languages. An \textbf{ECG} listens to the heart's \emph{electrical wiring}—it tells you when the heart fires. \textbf{SCG} feels the \emph{physical mechanics}—the tiny shake against your chest wall when the muscle squeezes and the heart valves snap open and shut~\cite{Inan2015Review,Taebi2019Review}.
+\section{Introduction}
+Every cardiac cycle couples two physical phenomena: electrocardiography (ECG) records the electrical depolarization initiating myocardial contraction, whereas seismocardiography (SCG) uses a chest-mounted accelerometer to measure the resulting mechanical chest-wall vibrations roughly 100~ms later~\cite{Inan2015,Taebi2019}. Augmenting linear acceleration with a tri-axial gyroscope captures rotational chest-wall motion---gyrocardiography (GCG)---and combining all six inertial axes forms 6-axis kinocardiography (KCG)~\cite{Shandhi2019}.
 
-In Paper~1, we turned those shaky, playground-swing-like SCG waveforms into clean beat timings (2.3~ms median RR error across 60 CEBSDB recordings) without using ECG. Once that works, a natural question follows: \emph{can a simple chest patch also tell us when a heart valve is stiff, leaky, or weak?}
+Recent machine-learning SCG studies have reported 95\%--99\% classification accuracy for aortic stenosis (AS) and valvular heart disease~\cite{Romano2024,Singh2025,Pykari2026,Korsgaard2025}. For biomedical engineers and clinicians, however, a fundamental question persists: do these headline accuracies reflect genuine cardiac mechanics, or hidden methodological artifacts such as splitting heartbeats from the same subject across training and test sets (beat-level data leakage) or pooling hospitals with different hardware gains, sampling rates, and age distributions?
 
-Recent papers have shown promising results for heart failure~\cite{Agam2026HF}, automated S1/S2 heart-sound labeling~\cite{Korsgaard2025UNet}, severe aortic stenosis~\cite{Pykari2026AS,Romano2024AS}, and multi-class valve disease~\cite{Singh2025HVDNet}. Yet in real life, wearable disease models fall into three quiet traps:
-\begin{enumerate}
-  \item \textbf{Hidden ECG help:} Many pipelines still use ECG peaks to slice heartbeats or compute systolic timing intervals~\cite{Shandhi2019PEP}. We wanted to know what works when \emph{no ECG exists at all}.
-  \item \textbf{The ``hospital sign'' trap:} If Hospital~A has mostly sick patients and Hospital~B has mostly healthy ones, a clever algorithm can read the hospital's sensor fingerprint instead of the patient's heart!
-  \item \textbf{The walking trap:} Even a solid resting classifier can panic and diagnose heart disease the moment a healthy wearer starts walking~\cite{Pustozerov2024SCG,Skoric2024Motion}.
-\end{enumerate}
+To answer this question rigorously, we audit 4 independent open-access cohorts (225 unique subjects, 307 recordings) under strict zero-leakage, deconfounded, single-hospital, and external-cohort protocols, establishing the honest 100\% ECG-free diagnostic boundary of chest mechanocardiography. Table~\ref{tab:abbr} summarizes the key clinical and engineering abbreviations used throughout this paper.
 
-To keep this paper easy to read for both engineers and clinicians, Table~\ref{tab:glossary} translates every abbreviation we use into plain English.
-
-\begin{table*}[!t]
+\begin{table}[t]
 \centering
-\caption{Plain-Language Glossary of Abbreviations Used in This Paper}
-\label{tab:glossary}
-\resizebox{0.96\textwidth}{!}{%
-\begin{tabular}{ll|ll}
+\caption{Glossary of Key Clinical and Technical Abbreviations}
+\label{tab:abbr}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{ll}
 \toprule
-\textbf{Term} & \textbf{Plain Meaning} & \textbf{Term} & \textbf{Plain Meaning} \\
+\textbf{Term} & \textbf{Definition} \\
 \midrule
-ECG & Heart's electrical signal (gold standard reference) & SCG / GCG & Chest vibration (accel.) / chest twist (gyro.) \\
-VHD & Valvular Heart Disease (stiff or leaky valves) & IMU & 6-axis motion sensor (3 SCG + 3 GCG axes) \\
-AS / AR & Aortic Stenosis (narrow) / Aortic Regurg.\ (leaky) & MS / MR & Mitral Stenosis (narrow) / Mitral Regurg.\ (leaky) \\
-TR & Tricuspid Regurgitation (right-side valve leak) & EF ($<$55\%) & Ejection Fraction (how hard the heart pumps) \\
-CAD & Coronary artery disease / stent / bypass history & S1 / S2 (AO/AC) & Valve-opening (S1) and valve-closing (S2) sounds \\
-LVET & Left Ventricular Ejection Time (pumping duration) & HF (45--115~Hz) & High-frequency band where valve murmurs live \\
-CWT / MLP & Time--frequency picture / small neural network & NCC & Shape similarity score to a person's own beat (0--1) \\
-SQI & 4-check bouncer that rejects noisy 10~s windows & FPR & \% of healthy people wrongly flagged as sick \\
-ROC-AUC & Ranking score (0.50 = coin flip, 1.00 = perfect) & CP / UP & China (70 pts, 256~Hz) / US (30 pts, 512~Hz) sites \\
+SCG / GCG & Linear (accelerometer) / rotational (gyroscope) chest vibration \\
+RR / HRV & Inter-beat interval (ms) and heart rate variability \\
+SQI v3 & Five-check signal quality gate (abstains on noisy windows) \\
+AUC & Area under the ROC curve (0.50 = chance, 1.00 = perfect) \\
+FPR & False-positive rate (healthy subject flagged as positive) \\
+AS/MR/TR/AR/MS & Aortic stenosis; Mitral/Tricuspid/Aortic regurg.; Mitral stenosis \\
+EF / HFrEF & Ejection fraction / Heart failure with reduced EF \\
+TAPSE/LAD/LVIDd & Tricuspid annular excursion / Left-atrial / LV internal diameter \\
+PAM / PCWP / CI & Mean pulmonary artery / wedge pressure / cardiac index \\
+HF/Card & High-frequency (45--115~Hz) to cardiac (5--45~Hz) energy ratio \\
 \bottomrule
 \end{tabular}}
-\end{table*}
+\end{table}
 
-\section{Datasets and Our Zero-Leakage Rules}
-We combine three open, real-world datasets:
+\section{Materials and Methods}
+
+\subsection{Study Cohorts}
+To avoid conclusions tied to a single hospital or sensor platform, we evaluated 225 unique subjects (307 recordings) across four open-access cohorts:
+\begin{enumerate}
+  \item \textbf{CEBSDB (20 healthy volunteers, 60 recordings, 5000~Hz)~\cite{GarciaGonzalez2013}:} Supine rest (\texttt{b001--b020}), music (\texttt{m001--m020}), and post-music (\texttt{p001--p020}) sternal SCG recordings. For real-world motion stress testing, we superposed 20 real human walking recordings (\texttt{s1\_walk--s20\_walk}, left index-finger IMU proxy) from the PhysioNet Pulse Transit Time dataset~\cite{Mehrgardt2022,Skoric2024} at 0~dB signal-to-noise ratio.
+  \item \textbf{VHD-100 (100 valvular heart disease patients, 256/512~Hz)~\cite{Yang2021}:} Two-hospital 6-axis Shimmer3 IMU recordings comprising 70 patients from \texttt{CP} (China/Columbia, 256~Hz) and 30 from \texttt{UP} (USA, 21 at 256~Hz and 9 at 512~Hz).
+  \item \textbf{SCG-RHC (73 heart failure patients, 83 recordings, 500~Hz)~\cite{Shandhi2022}:} Upper-chest (sternal notch) 3-axis SCG recorded during invasive right-heart catheterization with direct hemodynamic measurements (PAM, PCWP, CI) and HFrEF/HFpEF phenotypes.
+  \item \textbf{SensSmartTech (32 healthy volunteers, 64 paired recordings, 1000~Hz)~\cite{Lazovic2025}:} Open PhysioNet dataset collected at the Vin\v{c}a Institute (Belgrade), using a chest accelerometer between V3 and V4 during pre-exercise rest (median 87.8~bpm) and post-exercise sinus tachycardia (median 142.2~bpm, up to 152.3~bpm) synchronously with ECG. This cohort serves as an external specificity stress test for rapid physiological sinus rhythms.
+\end{enumerate}
+
+\subsection{Data Quality and VHD-100 Loader Audit}
+Line-by-line inspection of the raw VHD-100 MATLAB files uncovered three material preprocessing bugs that were corrected prior to modeling: (1) Per the official \texttt{Mat\_Convert\_CP.m} conversion script, axes \texttt{ax, ay, gx, gy} were sign-inverted for \texttt{CP-01..CP-38}; all 38 records were flipped to consistent polarity. (2) Earlier analyses assumed all 30 \texttt{UP} patients were sampled at 512~Hz; in fact, \texttt{UP-01..21} are sampled at 256~Hz and only \texttt{UP-22..30} (9 patients) are sampled at 512~Hz, exhibiting a $2.1\times$ median 5--45~Hz RMS amplitude jump (Table~\ref{tab:hw}). (3) Each patient was sliced strictly to the Excel-annotated \texttt{[Start, Start+Duration]} window, using \texttt{ECG\_LLLA} as fallback for \texttt{UP-28} where \texttt{ECG\_LARA} is absent, yielding verified reference beats across all 100/100 patients.
+
+\begin{table}[t]
+\centering
+\caption{VHD-100 True Sampling Rates and Hardware Amplitude Shift}
+\label{tab:hw}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Subgroup} & \textbf{Patients} & \textbf{Age (Years)} & \textbf{Med. RMS (5--45~Hz)} & \textbf{HF/Card} \\
+\midrule
+\texttt{CP\_256} & 70 & 61.1 $\pm$ 11.1 & \textbf{0.0270} & 0.345 \\
+\texttt{UP\_256} & 21 & 85.0 $\pm$ 8.5 & \textbf{0.0264} & 0.387 \\
+\texttt{UP\_512} & 9 & 79.1 $\pm$ 5.4 & \textbf{0.0546} & 0.291 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{ECG-Free Signal Processing and Feature Extraction}
+All inference stages operate 100\% ECG-free, observing only chest inertial signals:
 \begin{itemize}
-  \item \textbf{Clinical VHD-100~\cite{Yang2021VHD}:} 100 real patients wearing a chest Shimmer 6-axis IMU: 70 recorded in China (\texttt{CP-01..70}, 256~Hz) and 30 in the US (\texttt{UP-01..30}, 512~Hz). Every recording is resampled to a common 256~Hz grid (Nyquist 128~Hz) so both sites share the exact same frequency range.
-  \item \textbf{Healthy Resting SCG (CEBSDB~\cite{GarciaGonzalez2013CEBS}):} 20 healthy volunteers lying quietly (\texttt{b001--b020}, 5000~Hz), used strictly to measure false alarms on healthy wearers.
-  \item \textbf{Real Human Walking Motion~\cite{Mehrgardt2022PTT}:} 20 real walking accelerometer recordings (\texttt{s1\_walk--s20\_walk}, 500~Hz; finger-clip IMU) mixed onto healthy CEBSDB at $+5$~dB (moderate walk) and $0$~dB (strong walk, motion power equals heart power).
+  \item \textbf{Stage-4 Beat Detector (Parabolic Sub-Sample + Viterbi DP)~\cite{Parlato2025,Pustozerov2024}:} A 5--45~Hz bandpass filter removes respiratory baseline drift, a Hilbert energy envelope identifies coarse beat candidates, and each subject's 300~ms ensemble template is normalized cross-correlated (NCC) across the recording. Rather than greedy peak picking (which can alternate between S1 and S2 in diseased hearts), Viterbi dynamic programming (DP) selects the globally rhythm-consistent beat chain with 3-point parabolic sub-sample refinement. The upper rate bound is set to 2.6~Hz (156~bpm) to preserve exercise tachycardia.
+  \item \textbf{Full 6-Axis Kinocardiography (KCG) Features:} Alongside linear acceleration (\texttt{ax, ay, az}), we extract gyroscope (\texttt{gx, gy, gz}) and angular acceleration ($d\omega/dt$) descriptors: 600~ms S1+S2 timing and amplitude ratios (Fig.~\ref{fig:tpl}), 45--115~Hz high-frequency murmur/turbulence energy (and its ratio to 5--45~Hz cardiac energy, HF/Card), systolic/diastolic rotational-to-linear kinetic energy ratios, and 0.15--0.45~Hz respiratory modulation.
 \end{itemize}
 
-\textbf{Two non-negotiable rules:} (1)~\emph{100\% ECG-free inference}—no ECG channel and no manual fiducial label ever enters any model. (2)~\emph{Strictly patient-grouped Nested 5-Fold CV}—all beats and windows of one patient always stay on the same side (never split between training and testing). Model selection happens inside an inner 3-fold loop, and uncertainty is measured via 1,000-resample \textbf{95\% Bootstrap confidence intervals (CI)}.
-
-\section{How Our Pipeline Works (Four Targeted Upgrades)}
-
-\subsection{Upgrade 1: Listening to the 45--115~Hz Murmur Band}
-Imagine water running through a smooth garden pipe: it flows quietly. Now pinch the pipe halfway—suddenly you hear a high-pitched \emph{hiss}. A narrowed or leaky heart valve does the same thing to blood. Our earlier baseline (v1) kept only 5--45~Hz. That is great for spotting heartbeat timing, \emph{but it filters out the high-pitched hiss!}
-
-We therefore kept 5--45~Hz strictly for finding heartbeat timing, and opened a parallel \textbf{45--115~Hz} (4th-order zero-phase Butterworth) channel on X, Y, Z, and 3-axis magnitude. From it we extract seven scale-free descriptors: the dimensionless \textbf{HF/cardiac RMS ratio}, energy shares in 45--80~Hz and 80--115~Hz, HF crest factor, \textbf{spectral flatness} (how noise-like/turbulent the sound is), and the 85\%/95\% roll-off frequencies.
-
-\subsection{Upgrade 2: Widening Each Beat to 600~ms (Catching S1 and S2)}
-Every heartbeat makes two mechanical thumps: \textbf{S1} when the pump kicks blood out (aortic opening, AO, at $t=0$~ms), and \textbf{S2} when the aortic valve snaps shut (AC, roughly 220--420~ms later). Our v1 code only cut $\pm 150$~ms around S1—like closing the door after hearing only the first half of the sentence!
-
-Widening the window to \textbf{600~ms ($[-100, +500]$~ms)} captures the full beat (Fig.~\ref{fig:s1s2}) and lets us compute purely ECG-free mechanical metrics: \textbf{LVET} (time from S1 to S2), heart-rate-independent \textbf{LVET/RR}, \textbf{S2/S1 energy ratio}, S1/S2 widths (FWHM), and systolic-to-diastolic HF murmur ratios.
-
-\begin{figure*}[!t]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=0.90\textwidth]{figures/fig_s1_s2_template_as_vs_nonas.png}
-\caption{ECG-free 600~ms S1+S2 average heartbeat shapes across 100 clinical VHD patients (mean $\pm$ SE). Widening past $\pm 150$~ms captures the complete S2 valve-closing zone ($+200$ to $+420$~ms) in both Aortic Stenosis (left) and Reduced EF (right).}
-\label{fig:s1s2}
+\includegraphics[width=0.82\textwidth]{figures/fig_s1_s2_template_as_vs_nonas.png}
+\caption{ECG-free 600~ms S1+S2 ensemble heartbeat templates across 100 clinical VHD patients (left: Aortic Stenosis vs.\ non-AS; right: Reduced EF vs.\ Normal EF). Blue and yellow shaded intervals denote the S1 (isovolumetric contraction / valve opening) and S2 (valve closure) mechanical bursts, respectively. Although group mean trajectories diverge modestly, the broad inter-subject variance bands overlap substantially, illustrating the morphological ambiguity of single-snapshot classification.}
+\label{fig:tpl}
 \end{figure*}
 
-\subsection{Upgrade 3: Beat-Level Time--Frequency Learning (Morlet CWT + MLP)}
-Averaging a 2-minute recording into one summary row is like summarizing a whole song with a single volume number—subtle valve clicks can blur out. Instead, we take up to 40 cleanest 600~ms beats per patient, draw a compact 6-band \textbf{Morlet CWT} time--frequency grid (8--95~Hz $\times$ 6 time slices) plus downsampled 3-axis/HF waveforms, and train a regularized small neural network (\texttt{MLPClassifier}, 64--32 units) strictly on \emph{training patients' beats}. At test time, an unseen patient's score is the median probability across their own beats, blended (0.65/0.35) with the tabular Nested CV model.
+\subsection{Zero-Leakage Validation and Signal Quality Gating}
+\begin{itemize}
+  \item \textbf{Patient-Level Validation and In-Fold Calibration:} Recordings from the same subject are never split across training and test sets (patient-level nested 5-fold CV on VHD-100; subject-ID \texttt{TRMxxx} grouped CV on SCG-RHC). Feature selection (\texttt{SelectKBest}) and Youden-$J$ decision thresholds are fitted strictly inside each training fold to prevent both leakage and class-imbalance threshold bias.
+  \item \textbf{Five-Check SQI v3 Safety Gate:} Every 10~s window must pass five quality criteria ($\ge 5$ beats, median NCC $\ge 0.84$ and $p_{25} \ge 0.68$, low-frequency motion ratio $\le 1.85$, $\mathrm{CV}_{\mathrm{RR}} \le 0.25$, and consecutive valid RR intervals $\ge 75\%$). Windows failing any criterion trigger safe abstention rather than an unreliable prediction.
+\end{itemize}
 
-\subsection{Upgrade 4: The 4-Check SQI Bouncer (Detailed Walkthrough)}
-Think of \textbf{SQI (Signal Quality Index)} as a smart bouncer standing in front of the disease model. It chops the continuous signal into \textbf{10~s windows} and asks four quick, 100\% ECG-free questions. \emph{If any single check fails, the model stays silent (abstains):}
+\section{Experimental Results}
+
+\subsection{Universal ECG-Free Beat Validation Across Four Cohorts}
+We first evaluated Stage-4 ECG-free beat recovery against reference ECG R-peaks across all 4 cohorts (Table~\ref{tab:fc}, Fig.~\ref{fig:fc}). On mid-chest sensors, the detector achieves 100.0\% median $\mathrm{F1}_{150}$ at rest (2.08--2.27~ms MAE), 99.3\% during 142~bpm post-exercise sinus tachycardia (7.12~ms MAE), and 96.5\% across 100 clinical valvular disease patients (10.74~ms MAE). On the upper-chest sternal-notch catheterization patch (SCG-RHC), median $\mathrm{F1}_{150}$ drops to 80.0\% (29.06~ms MAE), reflecting lower mechanical signal amplitude and catheter-lab ambient noise.
+
+\begin{table}[t]
+\centering
+\caption{ECG-Free Stage-4 Beat Validation Across 4 Independent Cohorts}
+\label{tab:fc}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{Cohort} & \textbf{$n$} & \textbf{$f_s$ (Hz)} & \textbf{$\mathrm{F1}_{150}$} & \textbf{MAE} & \textbf{$r$} & \textbf{SDNN} \\
+\midrule
+CEBSDB (Healthy) & 60 & 5000 & \textbf{100.0\%} & 2.27~ms & 0.998 & 1.9\% \\
+VHD-100 (Valvular) & 100 & 256/512 & \textbf{96.5\%} & 10.74~ms & 0.941 & 6.0\% \\
+SCG-RHC (HF Cath.) & 83 & 500 & \textbf{80.0\%} & 29.06~ms & 0.722 & 21.7\% \\
+SensSmartTech (Rest) & 32 & 1000 & \textbf{100.0\%} & 2.08~ms & 0.993 & 2.3\% \\
+SensSmartTech (Tachy) & 32 & 1000 & \textbf{99.3\%} & 7.12~ms & 0.684 & 28.1\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/fig1_four_cohort_step4_validation.png}
+\caption{ECG-free Stage-4 beat detection $\mathrm{F1}_{150}$ (left) and median RR timing MAE (right) across 4 independent cohorts (307 recordings, 225 unique subjects). Resting mid-chest cohorts achieve $\approx 100\%$ F1 with $\approx 2$~ms error, post-exercise tachycardia (142~bpm) retains 99.3\% F1, whereas the upper-chest catheterization cohort (SCG-RHC) exhibits 80.0\% F1 and 29.06~ms MAE.}
+\label{fig:fc}
+\end{figure*}
+
+\subsection{Four-Regime Leakage Audit and VHD-100 Evaluation}
+To explain the origin of published 95\%--99\% valvular classification scores, we evaluated all 13 primary VHD-100 targets across four progressively stricter evaluation regimes (Table~\ref{tab:fr}, Figs.~\ref{fig:hw}--\ref{fig:youden}): \textbf{Regime~A} splits heartbeats randomly from the same patient (beat-level leakage); \textbf{Regime~B} enforces patient-level splits while pooling both hospitals (\texttt{CP+UP}); \textbf{Regime~C} residualizes hospital subgroup and age strictly inside each training fold; and \textbf{Regime~D} evaluates solely within a single hospital (\texttt{CP-only}, $n=70$) with zero hardware or center shift.
+
+Fig.~\ref{fig:hw} documents the underlying hardware and demographic confound: all 30 \texttt{UP} patients are elderly AS cases ($\approx 83$~years), and the 9 patients sampled at 512~Hz (\texttt{UP-22..30}) exhibit a $2.1\times$ RMS jump, yielding a hospital discrimination AUC of 0.992. In the baseline v3 single-hospital audit (Fig.~\ref{fig:hw}, right), active arrhythmia remains robust (AUC = 0.955) while AS collapses to chance (0.512). Upgrading to the full 6-axis KCG feature set (v4, Table~\ref{tab:fr} and Fig.~\ref{fig:stair}) further lifts single-hospital arrhythmia to 0.961, reduced EF to 0.708, and TAPSE to 0.710, while moderate+ AS remains unseparable inside \texttt{CP-only} (0.348). Fig.~\ref{fig:kcg} compares v3 baseline against v4 6-axis KCG pooled AUCs with 95\% confidence intervals, showing that Multi-Valve, MS, and MR intervals cross 0.50 (chance). Furthermore, Fig.~\ref{fig:youden} demonstrates the impact of strictly in-fold Youden-$J$ threshold calibration versus a fixed 0.50 cutoff: under class imbalance (e.g., 32/100 reduced EF), fixed 0.50 thresholding yields only 28.1\% sensitivity, whereas in-fold Youden-$J$ doubles reduced-EF sensitivity to 56.2\% and raises AS sensitivity from 51.3\% to 74.4\%.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/fig_hardware_and_center_audit_v3.png}
+\caption{Hardware and center confounding audit in VHD-100. Left: $2.1\times$ median 5--45~Hz RMS amplitude jump isolated to \texttt{UP-22..30} (512~Hz). Right: baseline v3 single-hospital \texttt{CP-only} ($n=70$) nested-CV ROC-AUC scores (zero center/hardware shift), confirming robust arrhythmia detection (0.955; rising to 0.961 with v4 6-axis KCG in Table~\ref{tab:fr}) while aortic stenosis drops to chance.}
+\label{fig:hw}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\caption{Four-Regime Leakage/Confounding Audit and 6-Axis Kinocardiography Across 13 Primary VHD-100 Targets (100\% ECG-Free)}
+\label{tab:fr}
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{Clinical Target} & \textbf{Pos./$n$} & \textbf{Reg. A (Beat Leak)} & \textbf{Reg. B (v3 Pooled)} & \textbf{Reg. B (v4 KCG)} & \textbf{Reg. C (Deconf.)} & \textbf{Reg. D (CP-Only)} \\
+\midrule
+\textbf{Active Arrhythmia / AFib-like} & 43/100 & 0.980 & 0.991 & 0.989 & 0.984 & \textbf{0.961} \\
+ASE LVH (BMI/BSA Indexed) & 68/100 & 0.979 & 0.609 & 0.611 & 0.599 & \textbf{0.468} \\
+\textbf{Reduced EF ($<$ 55\%)} & 32/100 & 0.967 & 0.685 & 0.685 & 0.601 & \textbf{0.708} \\
+Coronary Artery Disease (CAD) & 27/100 & 0.964 & 0.775 & 0.814 & 0.882 & \textbf{---} \\
+Tricuspid Regurgitation (TR) & 40/100 & 0.977 & 0.701 & 0.635 & 0.688 & \textbf{0.639} \\
+Aortic Regurgitation (AR) & 28/100 & 0.986 & 0.669 & 0.707 & 0.639 & \textbf{0.526} \\
+\textbf{Moderate+ Aortic Stenosis (AS)} & 39/100 & 0.970 & 0.816 & 0.850 & 0.832 & \textbf{0.348} \\
+\textbf{Severe Hemodynamic AS}$^{\dagger}$ & 39/98 & 0.970 & 0.899 & 0.885 & 0.871 & \textbf{0.650} \\
+\textbf{Wall Thickening ($\ge$ 12~mm)} & 38/100 & 0.985 & 0.739 & 0.697 & 0.654 & \textbf{0.732} \\
+Multi-Valve Disease ($\ge$ 2) & 59/100 & 0.974 & 0.550 & 0.525 & 0.515 & \textbf{0.558} \\
+LV Dilatation (LVIDd $\ge$ 55~mm) & 41/100 & 0.977 & 0.652 & 0.621 & 0.534 & \textbf{0.547} \\
+Mitral Regurgitation (MR) & 51/100 & 0.983 & 0.587 & 0.603 & 0.514 & \textbf{0.448} \\
+Mitral Stenosis (MS) & 23/100 & 0.977 & 0.622 & 0.599 & 0.504 & \textbf{0.499} \\
+\bottomrule
+\multicolumn{7}{l}{\footnotesize $^{\dagger}$Two patients lacked complete Doppler gradient/AVA hemodynamic records ($n=98$). CAD has only 4/70 positives in \texttt{CP}; single-center CV omitted.}
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/fig2_three_tier_leakage_staircase.png}
+\caption{Four-regime leakage and center-confounding staircase across representative VHD-100 targets (Red: Beat Leakage $\rightarrow$ Orange: Pooled \texttt{CP+UP} $\rightarrow$ Blue: Deconfounded $\rightarrow$ Green: Single-Hospital \texttt{CP-only}). Beat-level splitting inflates every target to 0.97--0.99 via patient-identity memorization; moderate+ AS collapses from 0.97 to 0.35 under single-hospital evaluation, whereas active arrhythmia stays consistently at 0.96--0.99.}
+\label{fig:stair}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{figures/fig3_kinocardiography_gcg_lvh_and_vhd.png}
+\caption{Comparison of v3 baseline (gray markers) versus full 6-axis Kinocardiography (green markers with 95\% bootstrap confidence intervals) across the 13 primary VHD-100 targets (pooled cohort). Confidence intervals crossing 0.50 (dashed red line) indicate chance-level discrimination; high pooled AUCs for AS and CAD must be interpreted alongside the single-hospital \texttt{CP-only} column in Table~\ref{tab:fr}.}
+\label{fig:kcg}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/fig_youden_and_new_targets_v3.png}
+\caption{Effect of a fixed 0.50 decision threshold (gray) versus strictly in-fold Youden-$J$ threshold calibration (blue/green) on out-of-fold sensitivity (left) and balanced accuracy (right) across VHD-100 clinical targets. In-fold Youden-$J$ calibration doubles Reduced EF sensitivity (28.1\% to 56.2\%) and increases AS sensitivity (51.3\% to 74.4\%).}
+\label{fig:youden}
+\end{figure*}
+
+\paragraph*{Summary Across VHD-100 Targets (13 Primary + 2 Auxiliary CP Targets)}
+\begin{itemize}
+  \item \textbf{Active Arrhythmia / AFib-like Rhythm (43/100):} Strongest target (\texttt{CP-only} = 0.961, deconfounded 0.984, cross-center \texttt{CP$\rightarrow$UP} = 0.949).
+  \item \textbf{LV Wall Thickening ($\ge 12$~mm, 38/100):} Single-hospital \texttt{CP-only} = 0.732, deconfounded 0.654, indicating a measurable myocardial stiffness signature.
+  \item \textbf{Right-Ventricular Dysfunction (TAPSE $< 17$~mm, 9/65 CP):} Auxiliary \texttt{CP}-annotated target; adding 6-axis gyroscope features lifted \texttt{CP-only} AUC from 0.651 (v3) to 0.710 (v4).
+  \item \textbf{Reduced Pumping Function (EF $< 55\%$, 32/100):} \texttt{CP-only} = 0.708, cross-center \texttt{CP$\rightarrow$UP} = 0.727, though cross-sensor resting FPR remains elevated.
+  \item \textbf{Severe Hemodynamic AS ($\text{MG} \ge 40$ or $\text{AVA} \le 1$, 39/98):} Deconfounded 0.871, \texttt{CP-only} = 0.650, with continuous transvalvular gradient correlation $|\rho| = 0.471$.
+  \item \textbf{Moderate+ AS (39/100):} Pooled AUC reaches 0.850 but collapses to 0.348 inside \texttt{CP-only} due to severe center/age confounding.
+  \item \textbf{Tricuspid Regurgitation (TR, 40/100) and LA Enlargement (LAD $\ge 45$~mm, 48/70 CP):} \texttt{CP-only} = 0.639 and 0.623 (sub-threshold weak signal).
+  \item \textbf{AR, MS, MR, LV Dilatation (LVIDd $\ge 55$~mm), Multi-Valve, and BSA-Indexed ASE LVH:} Single-hospital AUCs fall in 0.448--0.558, indistinguishable from chance on a single uncalibrated snapshot.
+  \item \textbf{Coronary Artery Disease History (CAD, 27/100):} Despite a deconfounded pooled AUC of 0.882, \texttt{CP} contains only 4/70 positives and cross-center \texttt{CP$\rightarrow$UP} transfer fails at 0.342--0.472.
+\end{itemize}
+
+\subsection{External Heart Failure Catheterization Validation (SCG-RHC)}
+We next evaluated transferability on an unseen hospital and upper-chest sensor site (73 heart failure patients, 83 catheterization recordings; Table~\ref{tab:rhc}, Fig.~\ref{fig:rhc})~\cite{Shandhi2022,Agam2026}. Trained exclusively on VHD-100 with zero retraining, the arrhythmia classifier achieved AUC = 0.770 on active arrhythmia in SCG-RHC (within-cohort patient-grouped CV: 0.798). By contrast, historical chart AFib among patients in sinus rhythm during recording scored 0.520, confirming that SCG detects active rhythm rather than medical history. Estimating absolute invasive pressures from an uncalibrated single snapshot (PAM $\ge 25$~mmHg: 0.628; PCWP $\ge 18$~mmHg: 0.620; CI $< 2.2$: 0.510) and HFrEF vs.\ HFpEF (0.591--0.613) proved insufficient, corroborating~\cite{Shandhi2022,Agam2026} that SCG tracks within-subject longitudinal pressure changes ($\Delta\mathrm{PCWP}$) rather than cross-patient absolute thresholds.
+
+\begin{table}[t]
+\centering
+\caption{External SCG-RHC Cohort Validation (83 Recordings / 73 Patients)}
+\label{tab:rhc}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llrr}
+\toprule
+\textbf{Mode} & \textbf{Clinical Target} & \textbf{Pos./$n$} & \textbf{ROC-AUC [95\% CI]} \\
+\midrule
+Zero-Shot (VHD$\rightarrow$RHC) & Arrhythmia (ECG) & 37/83 & \textbf{0.770} [0.66--0.88] \\
+Zero-Shot (VHD$\rightarrow$RHC) & HFrEF vs.\ HFpEF & 57/70 & \textbf{0.613} [0.42--0.83] \\
+RHC Patient-Grouped CV & Arrhythmia (ECG) & 37/83 & \textbf{0.798} [0.68--0.88] \\
+RHC Patient-Grouped CV & AF / Atrial Hist. & 15/83 & \textbf{0.520} [0.36--0.69] \\
+RHC Patient-Grouped CV & HFrEF vs.\ HFpEF & 57/70 & \textbf{0.591} [0.35--0.82] \\
+RHC Patient-Grouped CV & PCWP $\ge$ 18~mmHg & 40/83 & \textbf{0.620} [0.50--0.74] \\
+RHC Patient-Grouped CV & PAM $\ge$ 25~mmHg & 50/83 & \textbf{0.628} [0.50--0.76] \\
+RHC Patient-Grouped CV & Low CI ($<$ 2.2) & 39/83 & \textbf{0.510} [0.39--0.64] \\
+RHC Patient-Grouped CV & CDecomp (Clinical) & 30/83 & \textbf{0.603} [0.48--0.73] \\
+RHC Patient-Grouped CV & PDecomp (Physiol.) & 39/83 & \textbf{0.520} [0.39--0.65] \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/fig4_scg_rhc_external_hf_hemodynamics.png}
+\caption{External heart failure validation on SCG-RHC. Left: zero-shot transfer ROC curves from VHD-100 without retraining (active arrhythmia AUC = 0.770). Right: patient-grouped 5-fold CV ROC-AUCs showing strong active arrhythmia detection (0.798) alongside insufficient single-snapshot separation for invasive catheter pressures (PAM, PCWP, CI) and historical AF.}
+\label{fig:rhc}
+\end{figure*}
+
+\subsection{Exercise Sinus Tachycardia and Walking Specificity}
+We tested whether physiological post-exercise sinus tachycardia (SensSmartTech, 142~bpm) or 0~dB walking motion (CEBSDB) triggers false alarms (Table~\ref{tab:sp}, Fig.~\ref{fig:sp}). Under the 5-check SQI~v3 gate, active arrhythmia screening achieved 0.0\% FPR on SensSmartTech rest, 1.7\% on CEBSDB rest, 0.0\% during 142~bpm exercise tachycardia, and 0.8\% during 0~dB walking (with 62.5\% and 85.0\% safe abstention on tachycardia and walking windows, respectively). Conversely, morphology-based Reduced EF (68.8\% on SensSmartTech rest) and AS (54.2\% on CEBSDB rest) models suffered severe false-alarm rates even on resting healthy subjects recorded with a different sensor.
+
+\begin{table}[t]
+\centering
+\caption{False-Positive Rate (FPR) Under Exercise Tachycardia and Walking}
+\label{tab:sp}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llrrr}
+\toprule
+\textbf{Model} & \textbf{Condition} & \textbf{Ungated} & \textbf{SQI v3} & \textbf{Abstain} \\
+\midrule
+Arrhythmia / AFib & SensSmartTech Rest & 3.1\% & \textbf{0.0\%} & 3.1\% \\
+Arrhythmia / AFib & SensSmartTech Tachy & 12.5\% & \textbf{0.0\%} & 62.5\% \\
+Arrhythmia / AFib & CEBSDB Rest & 4.2\% & \textbf{1.7\%} & 2.5\% \\
+Arrhythmia / AFib & CEBSDB Walk 0~dB & 34.2\% & \textbf{0.8\%} & 85.0\% \\
+Reduced EF ($<$ 55\%) & SensSmartTech Rest & 71.9\% & \textbf{68.8\%} & 3.1\% \\
+Reduced EF ($<$ 55\%) & SensSmartTech Tachy & 75.0\% & \textbf{21.9\%} & 62.5\% \\
+Reduced EF ($<$ 55\%) & CEBSDB Rest & 27.5\% & \textbf{25.8\%} & 2.5\% \\
+Reduced EF ($<$ 55\%) & CEBSDB Walk 0~dB & 93.3\% & \textbf{13.3\%} & 85.0\% \\
+Aortic Stenosis (AS) & SensSmartTech Rest & 15.6\% & \textbf{12.5\%} & 3.1\% \\
+Aortic Stenosis (AS) & SensSmartTech Tachy & 87.5\% & \textbf{34.4\%} & 62.5\% \\
+Aortic Stenosis (AS) & CEBSDB Rest & 56.7\% & \textbf{54.2\%} & 2.5\% \\
+Aortic Stenosis (AS) & CEBSDB Walk 0~dB & 80.8\% & \textbf{13.3\%} & 85.0\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/fig5_tachycardia_and_walking_specificity.png}
+\caption{Specificity stress test showing effective SQI~v3 false-positive rates during 142~bpm post-exercise sinus tachycardia (SensSmartTech) and 0~dB walking (CEBSDB). Active arrhythmia screening maintains near-zero FPR across all conditions (0.0\%--1.7\%), whereas uncalibrated morphology models (Reduced EF and AS) produce 54.2\%--68.8\% FPR even at rest across different sensors.}
+\label{fig:sp}
+\end{figure*}
+
+\section{Discussion}
+
+\subsection{Definitive Diagnostic Boundary and Physical Mechanisms}
+Table~\ref{tab:bd} and Fig.~\ref{fig:bd} synthesize the definitive 100\% ECG-free diagnostic boundary across all 4 cohorts, 225 unique subjects, and 16 clinical targets. Two physical principles govern this boundary:
 \begin{enumerate}
-  \item \textbf{Enough beats? ($n_{\text{beats}} \ge 5$):} Even a slow resting heart beats more than 5 times in 10~s. Fewer peaks usually mean the patch slipped off.
-  \item \textbf{Right shape? ($\text{NCC}_{\text{med}} \ge 0.82$):} Each beat must closely match that wearer's learned heartbeat template (1.0 = identical shape).
-  \item \textbf{Walking shake underneath? ($R_{\text{LF}} \le 2.0$):} This catches a sneaky trap discovered in Paper~1! During heavy walking, steady footsteps can fool the template into locking onto your \emph{stride} with a deceptively high NCC ($\approx 0.79$). Because footsteps live in \textbf{0.5--4.5~Hz} while heart thumps live in \textbf{5--45~Hz}, we compute $R_{\text{LF}} = \text{RMS}_{0.5\text{--}4.5}/\text{RMS}_{5\text{--}45}$. If slow walking shake is more than twice the cardiac energy, we reject the window regardless of NCC.
-  \item \textbf{Biologically smooth rhythm? ($\ge 70\%$ valid RR steps):} Consecutive beat gaps must stay within 300--1800~ms ($\sim$33--200~bpm) without sudden jumps larger than 350~ms.
+  \item \textbf{Why rhythm and arrhythmia transfer universally:} Inter-beat intervals (RR) are measured in milliseconds and their irregularity ratios are dimensionless. Variations in sensor brand, amplifier gain, body mass index (BMI), or chest-wall attenuation do not alter inter-beat timing, enabling robust cross-hospital transfer and immunity to 142~bpm sinus tachycardia.
+  \item \textbf{Why structural valve and pressure targets hit a single-snapshot ceiling:} Valvular regurgitations (MR, AR, TR), stenoses (AS, MS), and intracardiac filling pressures (PCWP, PAM) manifest primarily in waveform morphology and vibration amplitude. Inter-subject chest anatomy, BMI, a 2~cm shift in sensor placement, and hardware gain/sampling differences (such as the $2.1\times$ \texttt{UP\_512} shift) perturb amplitude and waveform shape more strongly than moderate disease does, imposing a fundamental physical ceiling on uncalibrated cross-patient snapshots.
 \end{enumerate}
 
-\section{Results: Headline Gains, Reality Checks, and Walking Safety}
-
-\textbf{Quick guide to the metrics:} \textbf{ROC-AUC} tells how well a model ranks sick patients above non-sick ones (0.50 = coin flip, 0.70--0.80 = useful, 0.90+ = very strong). \textbf{PR-AUC} checks precision when a condition is rare. \textbf{Balanced Accuracy} averages how many sick patients we catch (\textbf{Sensitivity}) and how many non-sick ones we clear (\textbf{Specificity}).
-
-\subsection{Step 1: Pooled Nested 5-Fold CV Across All 100 Patients}
-Table~\ref{tab:ablation} and Figs.~\ref{fig:ablation}--\ref{fig:roc} show the exact outer-fold results exported directly from our benchmark CSV. Every row's final column belongs strictly to the \emph{winning ensemble} (SCG or 6-Ax) for that row. On the pooled 100 patients, adding 45--115~Hz murmurs and 600~ms S1--S2 timing looks dramatic for AS (0.660$\to$\textbf{0.862}), CAD (0.608$\to$\textbf{0.773}), and AR (0.479$\to$\textbf{0.743}), while Reduced EF stays steady at \textbf{0.770}.
-
-\begin{table*}[!t]
+\begin{table*}[t]
 \centering
-\caption{Strict Nested 5-Fold CV Across All 7 Targets (Pooled VHD-100; $^{\dagger}$Confounded by Center Imbalance --- See Table~\ref{tab:center})}
-\label{tab:ablation}
-\resizebox{0.96\textwidth}{!}{%
-\begin{tabular}{lcccccc}
+\caption{Definitive ECG-Free SCG/GCG Diagnostic Boundary Across 4 Cohorts / 225 Subjects (16 Clinical Targets)}
+\label{tab:bd}
+\begin{tabular}{llrl}
 \toprule
-\textbf{Target (Pos)} & \textbf{v1 Base} & \textbf{+HF} & \textbf{+S1/S2} & \textbf{Ens (SCG)} & \textbf{Ens (6-Ax)} & \textbf{Winner: 95\% CI / PR / BalAcc / Sens} \\
+\textbf{Clinical Condition / Target} & \textbf{Honest Evaluation Metric} & \textbf{Score} & \textbf{Assessment Outcome} \\
 \midrule
-Aortic Stenosis (39)$^{\dagger}$ & 0.660 & 0.794 & 0.858 & 0.862 & 0.852 & SCG: $[0.77,0.94]$ / 0.837 / 80.2\% / 71.8\% \\
-\textbf{Reduced EF $<$55\% (32)} & 0.767 & 0.733 & 0.762 & 0.770 & 0.743 & SCG: $[0.68,0.85]$ / 0.583 / 57.3\% / 21.9\% \\
-Coronary Hist. (27)$^{\dagger}$ & 0.608 & 0.723 & 0.773 & 0.728 & 0.749 & 6-Ax: $[0.63,0.85]$ / 0.541 / 67.2\% / 48.1\% \\
-Aortic Regurg. (28)$^{\dagger}$ & 0.479 & 0.642 & 0.611 & 0.696 & 0.743 & 6-Ax: $[0.63,0.84]$ / 0.558 / 58.0\% / 28.6\% \\
-\textbf{Tricuspid Regurg. (40)} & 0.741 & 0.663 & 0.660 & 0.579 & 0.645 & 6-Ax: $[0.54,0.76]$ / 0.525 / 56.7\% / 45.0\% \\
-Mitral Regurg. (51) & 0.682 & 0.665 & 0.651 & 0.657 & 0.629 & SCG: $[0.54,0.76]$ / 0.607 / 61.9\% / 64.7\% \\
-Mitral Stenosis (23) & 0.588 & 0.475 & 0.508 & 0.477 & 0.494 & 6-Ax: $[0.36,0.63]$ / 0.287 / 49.8\% / 8.7\% \\
+Beat / RR \& HRV Timing (4 Cohorts) & Med.\ $\mathrm{F1}_{150}$ (VHD-100) & \textbf{0.965} & \textbf{Validated Detection} \\
+Arrhythmia / AFib-like (ECG-Free) & CP-only AUC & \textbf{0.961} & \textbf{Validated Detection} \\
+Wall Thickening (IVS/LVPW $\ge$ 12~mm) & CP-only AUC & \textbf{0.732} & \textit{Preliminary Signal} \\
+TAPSE $<$ 17~mm (RV Dysfunction) & CP-only AUC & \textbf{0.710} & \textit{Preliminary Signal} \\
+Reduced EF ($<$ 55\%) / HFrEF & CP-only AUC & \textbf{0.708} & \textit{Preliminary Signal} \\
+Severe Hemodynamic AS ($\text{MG}\ge 40/\text{AVA}\le 1$) & CP-only AUC & \textbf{0.650} & \textit{Preliminary Signal} \\
+Tricuspid Regurg.\ (TR) & CP-only AUC & \textbf{0.639} & Single-Snapshot Insufficient \\
+Invasive PAM $\ge$ 25~mmHg (RHC Snapshot) & RHC GroupCV AUC & \textbf{0.628} & Single-Snapshot Insufficient \\
+LAD $\ge$ 45~mm (LA Enlargement) & CP-only AUC & \textbf{0.623} & Single-Snapshot Insufficient \\
+Invasive PCWP $\ge$ 18~mmHg (RHC Snapshot) & RHC GroupCV AUC & \textbf{0.620} & Single-Snapshot Insufficient \\
+LV Dilatation (LVIDd $\ge$ 55~mm) & CP-only AUC & \textbf{0.547} & Single-Snapshot Insufficient \\
+Aortic Regurg.\ (AR) & CP-only AUC & \textbf{0.526} & Single-Snapshot Insufficient \\
+Mitral Stenosis (MS) & CP-only AUC & \textbf{0.499} & Single-Snapshot Insufficient \\
+BSA-Indexed ASE LVH (BMI Damped) & CP-only AUC & \textbf{0.468} & Single-Snapshot Insufficient \\
+Mitral Regurg.\ (MR) & CP-only AUC & \textbf{0.448} & Single-Snapshot Insufficient \\
+Moderate+ AS (Center Confounded) & CP-only AUC & \textbf{0.348} & Single-Snapshot Insufficient \\
 \bottomrule
-\end{tabular}}
+\end{tabular}
 \end{table*}
 
-\begin{figure*}[!t]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=0.92\textwidth]{figures/fig_paper2_sota_auc_comparison.png}
-\caption{Pooled Nested 5-Fold CV ROC-AUC progression on VHD-100. Always read these bars together with the hospital-confounding audit in Fig.~\ref{fig:center}.}
-\label{fig:ablation}
+\includegraphics[width=0.78\textwidth]{figures/fig9_diagnostic_boundary_EN.png}
+\caption{Definitive 100\% ECG-free chest mechanocardiography diagnostic boundary across 16 clinical targets and 225 unique subjects (Green: Validated Detection $\ge 0.85$; Amber: Preliminary Signal $0.64$--$0.84$; Red: Single-Snapshot Insufficient $< 0.64$).}
+\label{fig:bd}
 \end{figure*}
 
-\begin{figure}[!t]
-\centering
-\includegraphics[width=0.92\columnwidth]{figures/fig_nested_roc_curves_with_ci.png}
-\caption{Outer-fold Nested 5-Fold CV ROC curves with 95\% Bootstrap CIs on pooled VHD-100.}
-\label{fig:roc}
-\end{figure}
+\subsection{Engineering and Clinical Roadmap}
+Advancing the preliminary and single-snapshot insufficient targets (EF, wall thickening, TAPSE, AS, PCWP) toward clinical reliability requires four concrete steps:
+\begin{enumerate}
+  \item \textbf{Simultaneous ECG + Echocardiography / Catheterization During Training and Initial Calibration:} Daily wearable inference remains 100\% ECG-free, but model training and patient-specific initial calibration should incorporate simultaneous ECG (for true pre-ejection period PEP and R-peak anchoring) alongside gold-standard echocardiography or catheterization labels.
+  \item \textbf{Within-Subject Longitudinal Baseline ($\Delta$) Tracking:} Rather than comparing individuals with different chest anatomies from a single recording, each patient's stable resting SCG+GCG template should be stored so algorithms monitor within-subject deviations ($\Delta\mathrm{PCWP}$, $\Delta\mathrm{LVET}$, $\Delta\mathrm{S2/S1}$) over time~\cite{Shandhi2022}.
+  \item \textbf{Multi-Center, Age- and Device-Matched Balanced Cohorts:} Prospective datasets of 300--500+ subjects should enforce identical sensor hardware, identical sampling rates, and age-matched controls across all centers (as demonstrated by Pyk\"ari et al.~\cite{Pykari2026} for severe AS).
+  \item \textbf{Hardware Fusion (6-Axis SCG+GCG + Acoustic PCG + Multi-Site Placement):} Valvular murmurs carry substantial acoustic energy in the 50--500~Hz band, exceeding the Nyquist limit of 256~Hz accelerometers. Fusing a 6-axis IMU with an acoustic PCG microphone and 2--3 standardized anatomical chest sites~\cite{Romano2024} directly strengthens structural valve discrimination.
+\end{enumerate}
 
-\subsection{Step 2: The Crucial Sanity Check (``Reading the Hospital Sign'')}
-Before celebrating \texttt{AS = 0.862}, we asked a skeptical question: \emph{what if the algorithm isn't reading the valve at all—what if it's just reading which hospital recorded the patient?}
+\subsection{Limitations}
+Three limitations merit noting: (1) our ambulatory walking stress test superposed real walking IMU recordings from a finger-mounted proxy~\cite{Mehrgardt2022} onto resting sternal SCG rather than using synchronous chest-mounted ambulatory SCG; (2) within the single-hospital \texttt{CP-only} cohort ($n=70$), low positive prevalence prevented reliable single-center CV for CAD (4/70) and yielded wide confidence intervals for TAPSE (9/65); and (3) all four cohorts are retrospective open-access datasets, so prospective clinical trials are needed before regulatory deployment.
 
-Table~\ref{tab:center} and Fig.~\ref{fig:center} prove how vital that check was. Because China (\texttt{CP-01..70}, 256~Hz) has only 9/70 AS patients while the US (\texttt{UP-01..30}, 512~Hz) has 30/30 (100\%), adding 45--115~Hz and S1/S2 features lets a simple logistic regression guess \textbf{US vs.\ China hospital} with \textbf{0.971--0.984 ROC-AUC}! Once we look strictly \emph{inside} China \texttt{CP-01..70} alone (same hospital, same 256~Hz), \textbf{AS collapses to 0.350--0.443} and \textbf{CAD collapses to 0.383--0.390}. In plain words: pooled AS and CAD headline numbers are \emph{not} trustworthy disease detectors on this dataset.
+\section{Conclusion}
+Across four independent cohorts (225 unique subjects, 307 recordings), our audit establishes the honest capability of 100\% ECG-free chest mechanocardiography: beat-to-beat HRV tracking and active arrhythmia/AFib screening generalize across hospitals and maintain near-zero false alarms during 142~bpm post-exercise tachycardia (0.0\% FPR) and 0~dB walking (0.8\% FPR). LV wall thickening ($\ge 12$~mm), RV dysfunction (TAPSE), reduced EF, and severe AS exhibit promising within-device mechanical signals. Conversely, isolated moderate valvular lesions (MR, MS, AR, moderate AS) and single-snapshot catheter pressures remain below clinical utility without echocardiography, ECG/echo-anchored calibration, and within-subject baseline tracking.
 
-The real, honest winners are \textbf{Reduced EF ($<55\%$)} and \textbf{TR}. Both stay meaningful \emph{inside} one hospital (\texttt{CP}-only: EF 0.613--0.675, TR 0.649--0.719) \emph{and} transfer cleanly to the unseen US hospital (\texttt{CP}$\to$\texttt{UP} dimensionless features: \textbf{TR = 0.714} [raw 0.725], \textbf{EF = 0.689} [raw 0.708]).
-
-\begin{table*}[!t]
-\centering
-\caption{Center-Confounding Audit: Pooled 100 Patients vs.\ Same-Hospital China \texttt{CP}-Only (n=70, LogReg 5-Fold CV AUC; $^{\dagger}$Severely Imbalanced Across Centers)}
-\label{tab:center}
-\resizebox{0.94\textwidth}{!}{%
-\begin{tabular}{lcccccccc}
-\toprule
-\textbf{Target} & \textbf{CP Pos} & \textbf{UP Pos} & \textbf{100: v1} & \textbf{100: +HF} & \textbf{100: +S1/2} & \textbf{CP: v1} & \textbf{CP: +HF} & \textbf{CP: +S1/2} \\
-\midrule
-\textbf{Hospital (UP vs.\ CP)} & 0/70 & 30/30 & 0.830 & 0.971 & 0.984 & --- & --- & --- \\
-AS$^{\dagger}$ & 9/70 & 30/30 & 0.672 & 0.802 & 0.845 & 0.443 & 0.439 & 0.350 \\
-MR & 47/70 & 4/30 & 0.647 & 0.668 & 0.654 & 0.531 & 0.517 & 0.477 \\
-\textbf{TR} & 31/70 & 9/30 & 0.755 & 0.746 & 0.685 & 0.719 & 0.679 & 0.649 \\
-AR$^{\dagger}$ & 28/70 & 0/30 & 0.496 & 0.693 & 0.645 & 0.463 & 0.570 & 0.560 \\
-MS & 18/70 & 5/30 & 0.609 & 0.510 & 0.507 & 0.747 & 0.634 & 0.540 \\
-\textbf{Reduced EF ($<$55\%)} & 25/70 & 7/30 & 0.675 & 0.698 & 0.686 & 0.613 & 0.675 & 0.645 \\
-CAD$^{\dagger}$ & 4/70 & 23/30 & 0.553 & 0.756 & 0.811 & 0.386 & 0.390 & 0.383 \\
-\bottomrule
-\end{tabular}}
-\end{table*}
-
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=0.92\textwidth]{figures/fig_center_confounding_audit.png}
-\caption{Critical center-confounding audit. Left: HF and S1/S2 features identify the hospital (US vs.\ China) with 0.971--0.984 AUC. Right: pooled AS (0.85) collapses to 0.35 inside a single hospital, while Reduced EF and TR hold steady.}
-\label{fig:center}
-\end{figure*}
-
-\subsection{Step 3: Walking Safety — Does the SQI Bouncer Protect Healthy Users?}
-Table~\ref{tab:sqi} and Fig.~\ref{fig:sqi} show \emph{two} complementary numbers for 20 healthy subjects walking on real accelerometer noise: (1)~\textbf{System Effective FPR} (false alarms emitted out of all 10~s windows; abstained windows count as safe silence), and (2)~\textbf{FPR on Accepted Windows} (among the windows that slipped past the gate, how many were still wrong?).
-
-On strong walking (0~dB), the 4-check SQI gate rejects \textbf{84.2\%} of ruined windows, slashing system-level false alarms from 90.8\%$\to$\textbf{14.2\%} (Reduced EF) and 41.7\%$\to$\textbf{2.5\%} (TR). Yet residual FPR on the remaining 15.8\% accepted windows stays high (89.5\% for EF; 99.0\% for VHD-only AS even at rest) because CEBSDB (5000~Hz downsampled) has a different high-frequency noise floor than Shimmer (256~Hz). On the 100 clinical VHD patients themselves, the same strict gate accepts \textbf{46.5\% (279/600)} of resting 10~s windows. Therefore, a \textbf{Healthy-vs-VHD} pre-screen (1.7\% Rest, 0.0\% Walk effective FPR) should always run before any valve sub-classifier.
-
-\begin{table*}[!t]
-\centering
-\caption{Dual-Cue SQI Gate on 20 Healthy Subjects (10~s Windows): System Effective FPR vs.\ Residual FPR on Accepted Windows}
-\label{tab:sqi}
-\resizebox{0.90\textwidth}{!}{%
-\begin{tabular}{llcccc}
-\toprule
-\textbf{Model} & \textbf{Condition} & \textbf{Ungated} & \textbf{Sys.\ Eff.\ FPR} & \textbf{FPR on Acc.} & \textbf{Abstained} \\
-\midrule
-Reduced EF ($<$55\%) & Rest & 28.3\% & \textbf{20.0\%} & 23.1\% & 13.3\% \\
-Reduced EF ($<$55\%) & Walk $+5$~dB & 67.5\% & \textbf{30.8\%} & 61.7\% & 50.0\% \\
-Reduced EF ($<$55\%) & Walk $0$~dB & 90.8\% & \textbf{14.2\%} & 89.5\% & 84.2\% \\
-Aortic Stenosis (AS) & Rest & 98.3\% & \textbf{85.8\%} & 99.0\% & 13.3\% \\
-Aortic Stenosis (AS) & Walk $+5$~dB & 99.2\% & \textbf{49.2\%} & 98.3\% & 50.0\% \\
-Aortic Stenosis (AS) & Walk $0$~dB & 100.0\% & \textbf{15.8\%} & 100.0\% & 84.2\% \\
-Tricuspid Regurg.\ (TR) & Rest & 49.2\% & \textbf{37.5\%} & 43.3\% & 13.3\% \\
-Tricuspid Regurg.\ (TR) & Walk $+5$~dB & 41.7\% & \textbf{15.0\%} & 30.0\% & 50.0\% \\
-Tricuspid Regurg.\ (TR) & Walk $0$~dB & 41.7\% & \textbf{2.5\%} & 15.8\% & 84.2\% \\
-Healthy vs.\ VHD (10 subj.) & Rest & 6.7\% & \textbf{1.7\%} & 1.9\% & 13.3\% \\
-Healthy vs.\ VHD (10 subj.) & Walk $+5$~dB & 3.3\% & \textbf{0.0\%} & 0.0\% & 51.7\% \\
-Healthy vs.\ VHD (10 subj.) & Walk $0$~dB & 0.0\% & \textbf{0.0\%} & 0.0\% & 90.0\% \\
-\bottomrule
-\end{tabular}}
-\end{table*}
-
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=0.92\textwidth]{figures/fig_sqi_fpr_reduction.png}
-\caption{Without the SQI bouncer (red), walking drives false alarms to 91--100\%. Paper~1's 4-check SQI gate (green) abstains on 84.2\% of 0~dB windows, cutting system-level effective false alarms dramatically.}
-\label{fig:sqi}
-\end{figure*}
-
-\subsection{Where Does This Sit Compared to Recent Papers (2021--2026)?}
-Table~\ref{tab:sota} places our audited results next to recent SCG clinical studies. Protocols differ greatly (healthy controls vs.\ within-VHD separation, multi-site sensors, ECG assistance), so treat this as context rather than a direct race.
-
-\begin{table*}[!t]
-\centering
-\caption{Context Comparison With Recent SCG Clinical Disease Studies (2021--2026)}
-\label{tab:sota}
-\resizebox{0.94\textwidth}{!}{%
-\begin{tabular}{llll}
-\toprule
-\textbf{Study} & \textbf{Task \& Cohort} & \textbf{ECG Needed?} & \textbf{Key Finding / Protocol Note} \\
-\midrule
-Yang et al.\ (2021)~\cite{Yang2021VHD} & VHD-100 open benchmark & Yes (annotations) & Released public 6-axis IMU dataset \\
-Romano et al.\ (2024)~\cite{Romano2024AS} & AS vs.\ healthy (multi-site) & No (ECG-free) & High AS accuracy using multiple chest spots \\
-Singh et al.\ (2025)~\cite{Singh2025HVDNet} & HVDNet tri-axial SCG & Beat-segmented & Strong multi-class VHD deep-learning model \\
-Korsgaard et al.\ (2025)~\cite{Korsgaard2025UNet} & U-Net heart sounds / fiducials & Training ref. & Automated S1/S2 point delineation \\
-Pyk{\"a}ri et al.\ (2026)~\cite{Pykari2026AS} & Severe AS (CWT + SCG) & Minimal/ref. & Strong severe AS screening \\
-Agam et al.\ (2026)~\cite{Agam2026HF} & Heart failure (Any-HF / HFrEF) & Clinical ref. & AUC 0.820 (HF) / 0.929 (HFrEF) \\
-\textbf{This work (2026)} & \textbf{VHD-100 + Center \& SQI Audit} & \textbf{100\% ECG-Free} & \textbf{Honest survival: EF (0.69--0.77) \& TR (0.71) + SQI Gate} \\
-\bottomrule
-\end{tabular}}
-\end{table*}
-
-\section{Honest Limits and Plain-Language Takeaway}
-Five clear limits keep our claims grounded: (1)~\textbf{Center confounding} invalidates pooled AS (0.862) and CAD (0.773) claims on VHD-100; future valve studies need balanced hospitals with identical sampling rates. (2)~\textbf{Low sensitivity at threshold 0.50} (Reduced EF catches 21.9\%--28.1\% at 0.50 despite 0.743--0.770 AUC) means real screening needs threshold tuning and multi-window averaging. (3)~\textbf{MATLAB annotation limit:} \texttt{R\_loc} inside \texttt{*-SCG.mat} uses a MATLAB \texttt{MCOS duration} object unreadable by \texttt{scipy.io} ($n=0/100$; AC is also unannotated). (4)~\textbf{Model family:} PyTorch was unavailable locally, so beat-level learning used a patient-grouped Morlet CWT+MLP rather than a 1D-ResNet. (5)~\textbf{Cross-sensor shift:} Shimmer and CEBSDB have different HF noise floors, making a Healthy-vs-VHD pre-screen essential.
-
-\textbf{Bottom line:} An honest audit is worth more than a flashy number. On VHD-100, a single chest accelerometer—with \emph{zero ECG}—shows genuine, transferable signal for \textbf{Reduced EF} and \textbf{TR}, while Paper~1's 4-check SQI gate stops most walking motion from turning into false diagnoses.
-
-\FloatBarrier
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 \end{document}

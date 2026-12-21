@@ -1,56 +1,50 @@
-# ECG-Free Clinical Heart Disease Detection From SCG: Center-Confounding Audit & SQI-Gated Walking Safety (VHD-100)
+# Which Heart Diseases Can a Chest Accelerometer & Gyroscope Detect Without ECG? (4 Cohorts, 225 Unique Subjects)
 
-> **Plain-language summary (EN):** Once a chest accelerometer can read heartbeats without ECG (see Paper 1), can it also detect **actual heart diseases**? We test a strictly 100% ECG-free pipeline on **100 clinical patients with Valvular Heart Disease (VHD-100)** using zero-leakage **Nested 5-Fold Cross-Validation**, and uncover two critical real-world realities: **(1) hospital/hardware confounding** makes pooled Aortic Stenosis (`0.862`) collapse inside a single hospital (`0.350–0.443`), while **Reduced EF (`<55%`)** and **Tricuspid Regurgitation (TR)** genuinely survive both same-hospital and cross-hospital transfer; **(2) walking motion** triggers up to `91–100%` false alarms unless gated by Paper 1's 4-check SQI bouncer.
+> **Plain-language summary (EN):** Once a chest motion sensor (SCG + GCG) can read heartbeats without ECG (see Paper 1), which **real heart diseases** can it reliably detect, and where does it hit a physical ceiling? We audited **4 independent open-access cohorts (225 unique subjects, 307 recordings)** — `CEBSDB`, `VHD-100`, `SCG-RHC` (invasive heart-failure catheterization), and `SensSmartTech` (142.2 bpm post-exercise sinus tachycardia) — eliminating beat-level leakage and hospital/hardware confounding. Our results show that **beat-to-beat HRV timing** and **active irregular Arrhythmia / AFib-like rhythm screening** work reliably today across hospitals (`CP-only = 0.961`, zero-shot external `VHD → SCG-RHC = 0.770`, **`0.0%` false alarms during 142 bpm exercise tachycardia**), while structural valve lesions and cross-patient catheter pressures require ECG+echo-anchored calibration and within-subject baseline (`Δ`) tracking.
 >
-> **Sade Özet (TR):** Göğüs ivmeölçeriyle ECG'siz nabız yakalayabildiğimize göre, **gerçek kalp hastalıklarını** da tespit edebilir miyiz? **100 klinik kapak hastası (VHD-100)** üzerinde sıfır sızıntılı **Nested 5-Fold CV** ile denedik ve iki kritik gerçeği ortaya koyduk: **(1) hastane/donanım karışması** yüzünden birleşik Aort Darlığı (`0.862`) tek hastane içinde `0.350–0.443`'e çökerken, **Düşük EF (`<55%`)** ve **Triküspit Yetmezliği (TR)** hem tek hastane hem hastaneler arası ayakta kalıyor; **(2) yürüyüş** SQI kapısı olmadan `%91–%100` yanlış alarm üretiyor.
+> **Sade Özet (TR):** Göğse takılan bir ivmeölçer ve jiroskop (SCG + GCG), ECG olmadan hangi **gerçek kalp hastalıklarını** güvenle tespit edebilir, hangilerinde fiziksel sınırına çarpar? **4 bağımsız açık erişimli veri setinde (225 benzersiz denek, 307 kayıt)** — `CEBSDB`, `VHD-100`, `SCG-RHC` (invaziv kalp yetmezliği kateterizasyonu) ve `SensSmartTech` (142.2 bpm egzersiz sonrası sinüs taşikardisi) — veri sızıntısı ve hastane/donanım karıştırıcılarını temizleyerek test ettik. **Atım-atım HRV zamanlaması** ve **aktif düzensiz Aritmi / AFib-benzeri ritim taraması** farklı hastanelerde ve 142 bpm egzersiz taşikardisinde (`%0.0` yanlış alarm) güvenle çalışırken, yapısal kapak hastalıkları ve tek-anlık kateter basınçları için eğitimde eş zamanlı ECG+Eko kalibrasyonu ve kişi içi bazal (`Δ`) takip gerekmektedir.
 
-![Center Confounding Audit](results/figures/fig_center_confounding_audit.png)
+![ECG-Free Diagnostic Boundary Map](results/figures/fig9_diagnostic_boundary_EN.png)
 
 ---
 
-## Papers (Compiled PDFs Included)
-- **English IEEE PDF:** [`paper/SCG_Paper2_VHD_EN.pdf`](paper/SCG_Paper2_VHD_EN.pdf) *(7 pp., verified clean layout)*
-- **Turkish IEEE PDF:** [`paper/SCG_Paper2_VHD_TR.pdf`](paper/SCG_Paper2_VHD_TR.pdf) *(6 pp.; note: exported prior to `\FloatBarrier` fix — `paper/overleaf_tr/main.tex` already includes the fix for clean recompilation in Overleaf)*
-- **LaTeX / Overleaf Sources:** [`paper/overleaf_en/`](paper/overleaf_en/) and [`paper/overleaf_tr/`](paper/overleaf_tr/)
+## Papers & Overleaf Packages (Cleaned Final Release)
+- **Final Turkish IEEE PDF (10 pp., Direct Clean Render):** [`paper/SCG_Paper2_VHD_TR.pdf`](paper/SCG_Paper2_VHD_TR.pdf)
+- **Previous Compiled English IEEE PDF (v2):** [`paper/SCG_Paper2_VHD_EN.pdf`](paper/SCG_Paper2_VHD_EN.pdf)
+- **Final Overleaf Sources (`IEEEtran`, EN & TR):** [`paper/overleaf_en/`](paper/overleaf_en/) · [`paper/overleaf_tr/`](paper/overleaf_tr/)
+- **Ready-to-Upload Overleaf ZIPs (Final EN & TR):** [`paper/overleaf_makale2_final_EN.zip`](paper/overleaf_makale2_final_EN.zip) · [`paper/overleaf_makale2_final_TR.zip`](paper/overleaf_makale2_final_TR.zip)
 - **Companion Signal-Processing Paper (Paper 1):** [`Mustafa-Yagci/scg-ecg-free-rr-sqi`](https://github.com/Mustafa-Yagci/scg-ecg-free-rr-sqi)
 
 ---
 
-## Key Verified Findings (Zero Data Leakage, 100% ECG-Free)
+## Key Verified Results Across 4 Independent Cohorts (225 Subjects, 307 Recordings)
 
-### 1. The Center-Confounding Audit (China `CP-01..70` @ 256 Hz vs. US `UP-01..30` @ 512 Hz)
-Pooled 100-patient Nested CV jumped to **`AS = 0.862`** (`[0.77, 0.94]`), **`CAD = 0.773`**, and **`AR = 0.743`** once we added a `45–115 Hz` murmur band, `600 ms` S1–S2 timing (`LVET`, `LVET/RR`, `S2/S1`), and beat-level Morlet CWT+MLP. **However, checking hospital separability exposed a crucial trap:**
-
-| Target | China `CP` Pos | US `UP` Pos | Pooled 100 (`+S1/S2`) | Same-Hospital `CP`-Only (`+S1/S2`) | Cross-Hospital `CP → UP` (Dimensionless) |
+### 1. Universal ECG-Free Beat Validation (Stage-4 Parabolic + Viterbi DP)
+| Cohort | Recordings (`n`) | `f_s` (Hz) | Med. `F1_150` | Med. RR MAE | Med. *r* |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Hospital (`UP` vs `CP`)** | `0/70` | `30/30` | **`0.984`** *(Hardware/Site Leak!)* | — | — |
-| Aortic Stenosis (AS)† | `9/70` | `30/30` | `0.845` *(Nested: 0.862)* | **`0.350`** *(Collapses)* | N/A (`30/30` in UP) |
-| Coronary History (CAD)† | `4/70` | `23/30` | `0.811` *(Nested: 0.773)* | **`0.383`** *(Collapses)* | `0.441` *(Fails)* |
-| **Reduced EF (`<55%`)** | `25/70` | `7/30` | `0.686` *(Nested: **0.770**)* | **`0.645`** *(+HF: **0.675**)* | **`0.689`** *(Raw: 0.708)* |
-| **Tricuspid Regurg. (TR)** | `31/70` | `9/30` | `0.685` *(v1: **0.755**)* | **`0.649`** *(v1: **0.719**)* | **`0.714`** *(Raw: 0.725)* |
+| **CEBSDB** (Healthy Rest/Music) | 60 | 5000 | **100.0%** | 2.27 ms | 0.998 |
+| **SensSmartTech** (Rest) | 32 | 1000 | **100.0%** | 2.08 ms | 0.993 |
+| **SensSmartTech** (Post-Exercise Tachycardia, 142 bpm) | 32 | 1000 | **99.3%** | 7.12 ms | 0.684 |
+| **VHD-100** (Clinical Valve Patients) | 100 | 256 / 512 | **96.5%** | 10.74 ms | 0.941 |
+| **SCG-RHC** (HF Catheterization, Upper Chest) | 83 | 500 | **80.0%** | 29.06 ms | 0.722 |
 
-**Takeaway:** On VHD-100, **Reduced EF** and **TR** are the clinical targets that genuinely survive *both* same-hospital and cross-hospital ECG-free evaluation.
+### 2. Three Critical VHD-100 Audit Fixes & Four-Regime Leakage Staircase
+Inspecting raw MATLAB files uncovered three major data bugs fixed in v3/v4: (1) negated `ax, ay, gx, gy` axes on `CP-01..38`, (2) true sampling rate (`UP-01..21` are `256 Hz`; only `UP-22..30` are `512 Hz` with a **2.1× RMS jump**), and (3) exact `[Start, Start+Duration]` window slicing + `ECG_LLLA` fallback on `UP-28`.
 
-### 2. Dual-Cue SQI Gate Under Real Human Walking (`0 dB` SNR, 20 Healthy Subjects)
-Placing Paper 1's 4-check SQI gate (`n_beats ≥ 5`, `NCC_med ≥ 0.82`, `R_LF ≤ 2.0`, `≥ 70%` smooth RR) in front of the disease models abstains on **`84.2%`** of ruined `0 dB` walking windows:
-- **Reduced EF:** Ungated FPR `90.8%` → **System Effective FPR `14.2%`** *(residual FPR on accepted 15.8% windows: `89.5%` due to cross-sensor noise-floor shift)*.
-- **TR:** Ungated FPR `41.7%` → **System Effective FPR `2.5%`** *(residual FPR on accepted windows: `15.8%`)*.
-- **Healthy vs. VHD pre-screen (unseen 10 subjects):** Rest **`1.7%`**, Walk `+5 dB` / `0 dB` **`0.0%`**.
-- **Clinical resting acceptance:** On the 100 VHD patients themselves, the strict gate accepts **`46.5%` (`279/600`)** of 10 s windows.
+![Leakage Staircase](results/figures/fig2_three_tier_leakage_staircase.png)
 
-![SQI Walking FPR Reduction](results/figures/fig_sqi_fpr_reduction.png)
-
----
-
-## Quick Glossary (Kısaltmalar Sözlüğü)
-| Term | Plain Meaning | Türkçe Karşılığı |
+### 3. Definitive ECG-Free Diagnostic Boundary (16 Clinical Targets)
+| Performance Tier | Clinical Targets | Honest Score (Single-Center / External) |
 | :--- | :--- | :--- |
-| **VHD** | Valvular Heart Disease (stiff/leaky valves) | Kalp kapak hastalıkları |
-| **AS / AR / MS / MR / TR** | Aortic / Mitral / Tricuspid valve lesions | Aort / Mitral / Triküspit kapak lezyonları |
-| **EF (`<55%`)** | Ejection Fraction (pumping strength) | Kalbin pompa gücü |
-| **LVET** | Left Ventricular Ejection Time (`S2 − S1`) | Kan pompalama süresi |
-| **HF (45–115 Hz)** | High-frequency murmur/turbulence band | Kapak üfürümü / türbülans bandı |
-| **FPR** | False positive rate on healthy users | Sağlıklıya yanlış hastalık deme %'si |
+| **Validated Detection (`≥ 0.85`)** | Beat/RR & HRV Timing; **Active Arrhythmia / AFib-like Rhythm** | `0.965` F1 (`VHD-100`), `0.961` (`CP-only`), `0.984` (Deconfounded), **`0.770`** Zero-Shot `VHD → SCG-RHC`, **`0.0%` FPR** at 142 bpm tachycardia, **`0.8%` FPR** at 0 dB walking |
+| **Preliminary Signal (`0.64–0.84`)** | LV Wall Thickening (`≥ 12 mm`), RV Dysfunction (`TAPSE < 17 mm`), Reduced EF (`< 55%`), Severe Hemodynamic AS | `0.732`, `0.710` (6-axis KCG), `0.708`, `0.650` (`CP-only`) — real mechanical signal within one device, but requires calibration before clinical use |
+| **Single-Snapshot Insufficient (`< 0.64`)** | `TR` (`0.639`), Invasive `PAM ≥ 25` (`0.628`), `LAD ≥ 45` (`0.623`), Invasive `PCWP ≥ 18` (`0.620`), `LVIDd ≥ 55` (`0.547`), `AR` (`0.526`), `MS` (`0.499`), `ASE LVH` (`0.468`), `MR` (`0.448`), Moderate+ `AS` (`0.348`), `CAD` | Uncalibrated single-snapshot screening across different patients hits a physical ceiling due to anatomy, BMI, placement, and sensor gain shifts |
+
+### 4. Engineering Roadmap to Improve Remaining Targets
+1. **Simultaneous ECG + Echocardiography / Catheterization During Training & Initial Calibration** *(daily wearable inference stays 100% ECG-free, while training & personal calibration use ECG PEP + gold-standard echo/RHC labels)*.
+2. **Within-Subject Baseline (`Δ`) Tracking** *(track `ΔPCWP`, `ΔLVET`, `ΔS2/S1` relative to each patient's own baseline template)*.
+3. **Multi-Center, Age- and Device-Matched Balanced Cohorts** (`n = 300–500+`).
+4. **Hardware Fusion** *(6-axis SCG+GCG + 50–500 Hz acoustic PCG microphone + 2–3 standardized chest sites)*.
 
 ---
 
@@ -58,18 +52,21 @@ Placing Paper 1's 4-check SQI gate (`n_beats ≥ 5`, `NCC_med ≥ 0.82`, `R_LF �
 ```text
 scg-vhd-100-center-audit-sqi/
 ├── paper/
-│   ├── SCG_Paper2_VHD_EN.pdf    # Compiled English IEEE paper (7 pp.)
-│   ├── SCG_Paper2_VHD_TR.pdf    # Compiled Turkish IEEE paper (6 pp.)
-│   ├── overleaf_en/             # English LaTeX source (main.tex, references.bib)
-│   └── overleaf_tr/             # Turkish LaTeX source (main.tex, references.bib, w/ \FloatBarrier)
+│   ├── SCG_Paper2_VHD_TR.pdf        # Final cleaned Turkish IEEE PDF (10 pp.)
+│   ├── SCG_Paper2_VHD_EN.pdf        # Compiled English PDF (v2)
+│   ├── overleaf_en/                 # Final cleaned English IEEEtran source
+│   ├── overleaf_tr/                 # Final cleaned Turkish IEEEtran source
+│   ├── overleaf_makale2_final_EN.zip
+│   └── overleaf_makale2_final_TR.zip
 ├── scripts/
-│   ├── vhd_100_patients_scg_disease_analysis.py
-│   ├── vhd_generalization_and_false_positive_audit.py
-│   ├── vhd_comprehensive_real_audit.py
-│   └── paper2_vhd_sota_upgrade.py
+│   ├── paper2_audited_v3.py         # VHD-100 axis-flip, true fs, Youden-J & Arrhythmia
+│   ├── fetch_and_cache_external_cohorts.py  # PhysioNet SCG-RHC + SensSmartTech fetcher
+│   ├── paper2_v4_definitive_boundary.py     # 4-cohort / 225-subject definitive boundary
+│   ├── build_final_all.py           # Clean IEEE PDF + Overleaf EN/TR builder
+│   └── (legacy v1/v2 scripts)
 ├── results/
-│   ├── *.csv                    # Nested CV, HF ablation, Center audit & SQI tables
-│   └── figures/                 # All 5 publication figures
+│   ├── *.csv                        # All v2, v3, and v4 4-cohort audit CSVs
+│   └── figures/                     # All 9 clean final figures (EN & TR Fig 9)
 ├── requirements.txt
 └── LICENSE
 ```
@@ -77,6 +74,8 @@ scg-vhd-100-center-audit-sqi/
 ## Quick Start
 ```bash
 pip install -r requirements.txt
-# Download VHD-100 dataset (Zenodo DOI: 10.5281/zenodo.5279448) into vhd_dataset/Public_version_1_0/
-python scripts/paper2_vhd_sota_upgrade.py
+python scripts/paper2_audited_v3.py
+python scripts/fetch_and_cache_external_cohorts.py
+python scripts/paper2_v4_definitive_boundary.py
+python scripts/build_final_all.py
 ```

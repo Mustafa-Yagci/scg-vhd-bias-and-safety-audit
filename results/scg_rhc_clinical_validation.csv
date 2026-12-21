@@ -1,0 +1,11 @@
+﻿mode,target,n,pos,auc,ci_lo,ci_hi
+Zero-Shot (VHD->RHC),Arrhythmia (ECG),83,37,0.7697,0.6577,0.8751
+Zero-Shot (VHD->RHC),HFrEF vs HFpEF,70,57,0.6127,0.4189,0.8264
+Patient-Grouped CV,Arrhythmia (ECG),83,37,0.7979,0.6818,0.8846
+Patient-Grouped CV,AF / Atrial Hist.,83,15,0.5196,0.3581,0.69
+Patient-Grouped CV,HFrEF vs HFpEF,70,57,0.5911,0.3481,0.8229
+Patient-Grouped CV,PCWP >= 18 mmHg,83,40,0.6198,0.4953,0.7378
+Patient-Grouped CV,PAM >= 25 mmHg,83,50,0.6279,0.4963,0.762
+Patient-Grouped CV,Low CI (<2.2),83,39,0.5105,0.386,0.6439
+Patient-Grouped CV,CDecomp (Clinical),83,30,0.6025,0.4795,0.7271
+Patient-Grouped CV,PDecomp (Physiol.),83,39,0.5198,0.3919,0.6549

@@ -1,0 +1,10 @@
+﻿disease,short,positives,v1_scg_auc,full_6ax_no_kbest_auc,full_6ax_kbest_auc,delta_kbest,cwt_mlp_auc,ensemble_v3_auc,chosen_folds
+Aortic Stenosis (AS),AS,39,0.7301,0.8251,0.8134,-0.0118,0.6398,0.8243,"RF4_kall,ET6_kall,LR0.2_k45,LR0.2_kall,RF4_k25"
+Mitral Regurgitation (MR),MR,51,0.5662,0.5886,0.5774,-0.0112,0.567,0.573,"LR0.2_kall,ET6_k12,RF4_kall,RF4_kall,ET6_kall"
+Tricuspid Regurgitation (TR),TR,40,0.7242,0.7342,0.6804,-0.0538,0.5483,0.6492,"ET6_kall,ET6_k12,ET6_kall,ET6_k12,ET6_kall"
+Aortic Regurgitation (AR),AR,28,0.4866,0.6642,0.6483,-0.0159,0.5268,0.6458,"LR0.2_k12,LR0.2_k25,ET6_k12,RF4_kall,LR0.2_kall"
+Mitral Stenosis (MS),MS,23,0.5387,0.5731,0.5697,-0.0034,0.5025,0.5658,"ET6_kall,ET6_k45,RF4_k12,LR0.2_kall,RF4_kall"
+Reduced EF (<55%),Reduced_EF,32,0.7744,0.7155,0.7229,0.0074,0.6305,0.7399,"RF4_k25,LR0.2_k12,ET6_k25,RF4_k25,RF4_kall"
+Coronary History (CAD/PCI),CAD,27,0.6337,0.7834,0.7742,-0.0091,0.4079,0.727,"LR0.2_k12,LR0.2_kall,LR0.2_kall,LR0.2_kall,ET6_kall"
+Arrhythmia / AFib-like (ECG),Arrhythmia,43,0.9776,0.9918,0.9878,-0.0041,0.6287,0.9629,"ET6_kall,ET6_kall,ET6_kall,ET6_kall,ET6_k45"
+LV Dilatation (LVIDd>=55mm),LVIDd>=55,41,0.5812,0.585,0.6093,0.0244,0.5035,0.5771,"RF4_k12,ET6_k45,LR0.2_k25,LR0.2_k12,ET6_k25"

@@ -1,0 +1,17 @@
+﻿condition,best_honest_auc_or_f1,metric,zone,evidence
+Beat / RR & HRV Timing (4 Cohorts),0.9645,Med F1_150 (VHD-100),ZONE 1: GO,"CEBSDB 100.0%, VHD 96.45%, RHC 80.0%, Tachy 99.33%"
+Arrhythmia / AFib-like (ECG-Free),0.9611,CP-only AUC,ZONE 1: GO,"Deconf=0.9837, ZeroShot RHC=0.7697, Tachy FPR=0.0%"
+Wall Thickening (IVS/LVPW >= 12 mm),0.7318,CP-only AUC,ZONE 2: ITERATE,"Pooled KCG=0.6974, Deconf=0.6545"
+TAPSE < 17 mm (RV Dysfunction),0.7103,CP-only AUC,ZONE 2: ITERATE,n=9/65 inside CP (6-Axis KCG)
+Reduced EF (<55%) / HFrEF,0.7076,CP-only AUC,ZONE 2: ITERATE,"Deconf=0.6011, ZeroShot RHC HFrEF=0.6127"
+Severe Hemodynamic AS (MG>=40/AVA<=1),0.6497,CP-only AUC,ZONE 2: ITERATE,"Deconf=0.8709, MG |rho|=0.4706"
+Tricuspid Regurg. (TR),0.6394,CP-only AUC,ZONE 3: NO-GO,Deconf=0.6879
+Invasive PAM >= 25 mmHg (RHC Snapshot),0.6279,RHC GroupCV AUC,ZONE 3: NO-GO,Single uncalibrated snapshot across patients
+LAD >= 45 mm (LA Enlargement),0.6231,CP-only AUC,ZONE 3: NO-GO,n=48/70 inside CP
+Invasive PCWP >= 18 mmHg (RHC Snapshot),0.6198,RHC GroupCV AUC,ZONE 3: NO-GO,"Needs within-subject delta tracking, not snapshot"
+LV Dilatation (LVIDd >= 55 mm),0.5466,CP-only AUC,ZONE 3: NO-GO,Deconf=0.5337
+Aortic Regurg. (AR),0.5264,CP-only AUC,ZONE 3: NO-GO,Deconf=0.6389
+Mitral Stenosis (MS),0.4989,CP-only AUC,ZONE 3: NO-GO,Deconf=0.5042
+BSA-Indexed ASE LVH (BMI Damped),0.4679,CP-only AUC,ZONE 3: NO-GO,BSA/BMI attenuates chest amplitude
+Mitral Regurg. (MR),0.4477,CP-only AUC,ZONE 3: NO-GO,Deconf=0.5138
+Moderate+ AS (Center Confounded),0.3479,CP-only AUC,ZONE 3: NO-GO,Leak=0.97 -> Pooled=0.8495 -> CP=0.3479
