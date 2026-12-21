@@ -62,11 +62,10 @@ scg-vhd-100-center-audit-sqi/
 │   ├── paper2_audited_v3.py         # VHD-100 axis-flip, true fs, Youden-J & Arrhythmia
 │   ├── fetch_and_cache_external_cohorts.py  # PhysioNet SCG-RHC + SensSmartTech fetcher
 │   ├── paper2_v4_definitive_boundary.py     # 4-cohort / 225-subject definitive boundary
-│   ├── build_final_all.py           # Clean IEEE PDF + Overleaf EN/TR builder
-│   └── (legacy v1/v2 scripts)
+│   └── build_final_all.py           # Clean IEEE PDF + Overleaf EN/TR builder
 ├── results/
-│   ├── *.csv                        # All v2, v3, and v4 4-cohort audit CSVs
-│   └── figures/                     # All 9 clean final figures (EN & TR Fig 9)
+│   ├── *.csv, *.json                # Final v3/v4 4-cohort audit results
+│   └── figures/                     # Final 9 figures (EN & TR Fig. 9)
 ├── requirements.txt
 └── LICENSE
 ```
