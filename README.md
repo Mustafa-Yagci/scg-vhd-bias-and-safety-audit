@@ -128,3 +128,8 @@ python scripts/01_audit_vhd100_and_sqi.py
 python scripts/02_fetch_external_cohorts.py
 python scripts/03_four_cohort_diagnostic_boundary.py
 ```
+
+## Related Technical Articles
+
+- [Which Heart Diseases Can a Chest Accelerometer Really Detect Without ECG?](https://medium.com/@mrmustafayagci/which-heart-diseases-can-a-chest-accelerometer-really-detect-without-ecg-f3c9ed752a32) (Medium) | [Open Web Mirror](https://mustafa-yagci.github.io/articles/which-heart-diseases-can-a-chest-accelerometer-really-detect-without-ecg/)
+- [Why 99% Heart-Disease ML Scores Collapse Under Zero-Leakage Auditing](https://medium.com/@mrmustafayagci/why-99-heart-disease-ml-scores-collapse-under-zero-leakage-auditing-066b740d434d) (Medium) | [Open Web Mirror](https://mustafa-yagci.github.io/articles/why-99-heart-disease-ml-scores-collapse-under-zero-leakage-auditing/)

@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this software or its research artifacts, please cite it using these metadata."
+type: software
+title: "ECG-Free SCG and GCG Diagnostic Boundary Audit Across Four Clinical and Healthy Cohorts (225 Subjects, 307 Recordings)"
+authors:
+  - family-names: "Yağcı"
+    given-names: "Mustafa"
+    affiliation: "Department of Engineering, Università degli Studi di Palermo (UniPa)"
+version: "1.0.0"
+date-released: "2026-12-22"
+license: MIT
+repository-code: "https://github.com/Mustafa-Yagci/scg-vhd-bias-and-safety-audit"
+url: "https://mustafa-yagci.github.io"
+keywords:
+  - seismocardiography
+  - gyrocardiography
+  - ecg-free
+  - valvular-heart-disease
+  - data-leakage-audit
+  - arrhythmia-screening
+  - wearables
